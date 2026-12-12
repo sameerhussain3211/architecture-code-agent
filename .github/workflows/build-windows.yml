@@ -1,0 +1,106 @@
+
+name: Build Windows Application
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop Application
+
+    runs-on: windows-latest
+
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          architecture: "x64"
+
+      - name: Display build environment
+        shell: pwsh
+        run: |
+          python --version
+          python -m pip --version
+          Get-Location
+
+      - name: Build application and bundle runtime
+        shell: pwsh
+        run: |
+          ./packaging/build_windows.ps1
+
+      - name: Include architecture input documents
+        shell: pwsh
+        run: |
+          $Distribution = "dist/ArchitectureCodeAgent"
+
+          Copy-Item `
+            -Path "input_documents" `
+            -Destination "$Distribution/input_documents" `
+            -Recurse `
+            -Force
+
+      - name: Include application instructions
+        shell: pwsh
+        run: |
+          Copy-Item `
+            -Path "packaging/README_WINDOWS.txt" `
+            -Destination "dist/ArchitectureCodeAgent/README.txt"
+
+      - name: Validate distribution
+        shell: pwsh
+        run: |
+          $Distribution = "dist/ArchitectureCodeAgent"
+
+          $RequiredFiles = @(
+            "$Distribution/ArchitectureCodeAgent.exe",
+            "$Distribution/runtime/python.exe",
+            "$Distribution/runtime/pythonw.exe",
+            "$Distribution/input_documents/Architecture_Documentation.md",
+            "$Distribution/input_documents/Architecture_View.md",
+            "$Distribution/README.txt"
+          )
+
+          foreach ($File in $RequiredFiles) {
+            if (-not (Test-Path $File)) {
+              throw "Required file missing: $File"
+            }
+
+            Write-Host "PASSED: $File"
+          }
+
+      - name: Create Windows distribution ZIP
+        shell: pwsh
+        run: |
+          New-Item `
+            -ItemType Directory `
+            -Path "release" `
+            -Force | Out-Null
+
+          Compress-Archive `
+            -Path "dist/ArchitectureCodeAgent" `
+            -DestinationPath "release/ArchitectureCodeAgent-Windows-x64.zip" `
+            -CompressionLevel Optimal `
+            -Force
+
+          Get-Item "release/ArchitectureCodeAgent-Windows-x64.zip"
+
+      - name: Upload Windows application
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArchitectureCodeAgent-Windows-x64
+          path: release/ArchitectureCodeAgent-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

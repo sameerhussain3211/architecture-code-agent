@@ -1,0 +1,58 @@
+# API keys and sensitive configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated projects
+/generated_projects/
+
+# Packaging output
+/build/
+/dist/
+/runtime/
+/release/
+*.exe
+*.zip
+
+# Development backups and update scripts
+/backups/
+/update_step_*.py
+*.bak
+*.tmp
+
+# Runtime databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Logs
+*.log
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Accidental development files
+/=
