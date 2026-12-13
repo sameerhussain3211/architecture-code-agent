@@ -53,8 +53,8 @@ class CodingAgentApp:
             "Architecture Code Agent"
         )
 
-        self.root.geometry("950x850")
-        self.root.minsize(750, 700)
+        self.root.geometry("1100x740")
+        self.root.minsize(780, 560)
 
         # ======================================
         # APPLICATION VARIABLES
@@ -135,346 +135,132 @@ class CodingAgentApp:
     # ==========================================
 
     def configure_styles(self):
-
-        style = ttk.Style()
-
-        style.theme_use("clam")
-
-        style.configure(
-            "Title.TLabel",
-            font=("Arial", 22, "bold")
-        )
-
-        style.configure(
-            "Subtitle.TLabel",
-            font=("Arial", 10)
-        )
-
-        style.configure(
-            "Generate.TButton",
-            font=("Arial", 12, "bold"),
-            padding=10
-        )
-
-        style.configure(
-            "Status.TLabel",
-            font=("Arial", 10, "bold")
-        )
-
-    # ==========================================
-    # BUILD APPLICATION INTERFACE
-    # ==========================================
+        self.colors = dict(bg='#0b1220', panel='#152033', field='#0e1829',
+                           text='#e6edf7', muted='#a2b2ca', accent='#2563eb',
+                           border='#30415b')
+        c = self.colors
+        self.root.configure(background=c['bg'])
+        style = ttk.Style(self.root)
+        style.theme_use('clam')
+        style.configure('.', font=('Segoe UI', 10), background=c['panel'], foreground=c['text'])
+        style.configure('TFrame', background=c['panel'])
+        style.configure('Main.TFrame', background=c['bg'])
+        style.configure('Title.TLabel', background=c['bg'], font=('Segoe UI', 23, 'bold'))
+        style.configure('Subtitle.TLabel', background=c['bg'], foreground=c['muted'])
+        style.configure('Section.TLabel', font=('Segoe UI', 12, 'bold'))
+        style.configure('Muted.TLabel', foreground=c['muted'])
+        style.configure('Status.TLabel', foreground='#93c5fd', font=('Segoe UI', 10, 'bold'))
+        style.configure('TEntry', fieldbackground=c['field'], foreground=c['text'],
+                        insertcolor=c['text'], bordercolor=c['border'], padding=4)
+        style.configure('TButton', background='#263750', foreground=c['text'],
+                        bordercolor=c['border'], padding=(10, 4))
+        style.map('TButton', background=[('active', '#354b69'), ('disabled', '#263044')],
+                  foreground=[('disabled', '#8290a6')])
+        style.configure('Generate.TButton', background=c['accent'], foreground='white',
+                        font=('Segoe UI', 12, 'bold'), padding=7, bordercolor=c['accent'])
+        style.map('Generate.TButton', background=[('disabled', '#263044'), ('active', '#3b82f6')])
+        style.configure('TCheckbutton', indicatorbackground=c['field'])
+        style.map('TCheckbutton', background=[('active', c['panel'])],
+                  indicatorbackground=[('selected', c['accent'])])
+        style.configure('Horizontal.TProgressbar', background='#60a5fa',
+                        troughcolor=c['field'], bordercolor=c['field'], thickness=6)
+        style.configure('Vertical.TScrollbar', background='#354761', troughcolor=c['field'],
+                        bordercolor=c['field'], arrowcolor=c['text'])
 
     def build_interface(self):
+        c = self.colors
+        main = ttk.Frame(self.root, style='Main.TFrame', padding=12)
+        main.pack(fill='both', expand=True)
+        main.columnconfigure(0, weight=1)
+        main.rowconfigure(1, weight=1)
+        header = ttk.Frame(main, style='Main.TFrame')
+        header.grid(row=0, column=0, sticky='ew', pady=(0, 8))
+        ttk.Label(header, text='Architecture Code Agent', style='Title.TLabel').pack(anchor='w')
+        ttk.Label(header, text='Architecture to source code  /  DeepSeek V4 Pro',
+                  style='Subtitle.TLabel').pack(anchor='w')
+        body = ttk.Frame(main, style='Main.TFrame')
+        body.grid(row=1, column=0, sticky='nsew')
+        body.columnconfigure(0, weight=1, uniform='pane')
+        body.columnconfigure(1, weight=1, uniform='pane')
+        body.rowconfigure(0, weight=1)
+        # Scrollable configuration keeps every field accessible at small heights.
+        left = ttk.Frame(body)
+        left.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        self.config_panel = left
+        self.loading_panel = ttk.Frame(body, padding=24)
+        center = ttk.Frame(self.loading_panel)
+        center.place(relx=0.5, rely=0.5, anchor='center', relwidth=0.85)
+        ttk.Label(center, text='Generating your project', style='Section.TLabel').pack(pady=(0, 12))
+        self.loading_animation = ttk.Progressbar(center, mode='indeterminate', length=220)
+        self.loading_animation.pack(fill='x', pady=12)
+        ttk.Label(center, text='Planning, writing code and running checks.\nConfiguration is locked until generation finishes.', style='Muted.TLabel', justify='center', wraplength=260).pack(pady=12)
+        canvas = tk.Canvas(left, bg=c['panel'], highlightthickness=0, width=1, height=1)
+        scroll = ttk.Scrollbar(left, orient='vertical', command=canvas.yview)
+        canvas.configure(yscrollcommand=scroll.set)
+        scroll.pack(side='right', fill='y')
+        canvas.pack(side='left', fill='both', expand=True)
+        config = ttk.Frame(canvas, padding=10)
+        window = canvas.create_window((0, 0), window=config, anchor='nw')
+        config.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
+        canvas.bind('<Configure>', lambda e: canvas.itemconfigure(window, width=e.width))
 
-        main = ttk.Frame(
-            self.root,
-            padding=20
-        )
+        def section(title, subtitle):
+            frame = ttk.Frame(config)
+            frame.pack(fill='x', pady=(0, 8))
+            ttk.Label(frame, text=title, style='Section.TLabel').pack(anchor='w')
+            if subtitle:
+                ttk.Label(frame, text=subtitle, style='Muted.TLabel').pack(anchor='w', pady=(0, 3))
+            return frame
 
-        main.pack(
-            fill="both",
-            expand=True
-        )
-
-        # Application heading
-
-        ttk.Label(
-            main,
-            text="Architecture Code Agent",
-            style="Title.TLabel"
-        ).pack(anchor="w")
-
-        ttk.Label(
-            main,
-            text=(
-                "Autonomous software generation "
-                "from architecture documents"
-            ),
-            style="Subtitle.TLabel"
-        ).pack(
-            anchor="w",
-            pady=(0, 15)
-        )
-
-        # ======================================
-        # MODEL CONFIGURATION
-        # ======================================
-
-        api_frame = ttk.LabelFrame(
-            main,
-            text="Model Configuration",
-            padding=12
-        )
-
-        api_frame.pack(
-            fill="x",
-            pady=5
-        )
-
-        api_frame.columnconfigure(
-            1,
-            weight=1
-        )
-
-        ttk.Label(
-            api_frame,
-            text="Model:"
-        ).grid(
-            row=0,
-            column=0,
-            sticky="w",
-            padx=5,
-            pady=5
-        )
-
-        ttk.Label(
-            api_frame,
-            text="DeepSeek V4 Pro"
-        ).grid(
-            row=0,
-            column=1,
-            sticky="w",
-            padx=5
-        )
-
-        ttk.Label(
-            api_frame,
-            text="API Key:"
-        ).grid(
-            row=1,
-            column=0,
-            sticky="w",
-            padx=5,
-            pady=5
-        )
-
-        self.api_entry = ttk.Entry(
-            api_frame,
-            textvariable=self.api_key,
-            show="*"
-        )
-
-        self.api_entry.grid(
-            row=1,
-            column=1,
-            sticky="ew",
-            padx=5
-        )
-
-        ttk.Checkbutton(
-            api_frame,
-            text="Show",
-            variable=self.show_api_key,
-            command=self.toggle_api_key
-        ).grid(
-            row=1,
-            column=2,
-            padx=5
-        )
-
-        # ======================================
-        # ARCHITECTURE DOCUMENTS
-        # ======================================
-
-        documents_frame = ttk.LabelFrame(
-            main,
-            text="Architecture Documents",
-            padding=12
-        )
-
-        documents_frame.pack(
-            fill="x",
-            pady=5
-        )
-
-        documents_frame.columnconfigure(
-            1,
-            weight=1
-        )
-
-        self.create_file_selector(
-            documents_frame,
-            row=0,
-            label="Documentation:",
-            variable=self.documentation_path
-        )
-
-        self.create_file_selector(
-            documents_frame,
-            row=1,
-            label="Architecture View:",
-            variable=self.architecture_view_path
-        )
-
-        # ======================================
-        # IMPLEMENTATION TASK
-        # ======================================
-
-        task_frame = ttk.LabelFrame(
-            main,
-            text="Implementation Task",
-            padding=10
-        )
-
-        task_frame.pack(
-            fill="x",
-            pady=5
-        )
-
-        self.task_input = ScrolledText(
-            task_frame,
-            height=5,
-            wrap="word",
-            font=("Arial", 10)
-        )
-
-        self.task_input.pack(
-            fill="x"
-        )
-
-        self.task_input.insert(
-            "1.0",
-            "Implement the supplied software "
-            "architecture as a functional desktop "
-            "application. Include source code, "
-            "dependency information, README "
-            "documentation and automated tests. "
-            "Document architectural adaptations "
-            "and limitations."
-        )
-
-        # ======================================
-        # OUTPUT DIRECTORY
-        # ======================================
-
-        output_frame = ttk.LabelFrame(
-            main,
-            text="Output Directory",
-            padding=10
-        )
-
-        output_frame.pack(
-            fill="x",
-            pady=5
-        )
-
-        output_frame.columnconfigure(
-            0,
-            weight=1
-        )
-
-        ttk.Entry(
-            output_frame,
-            textvariable=self.output_directory
-        ).grid(
-            row=0,
-            column=0,
-            sticky="ew",
-            padx=5
-        )
-
-        ttk.Button(
-            output_frame,
-            text="Browse",
-            command=self.select_output_directory
-        ).grid(
-            row=0,
-            column=1,
-            padx=5
-        )
-
-        # ======================================
-        # PROJECT BUDGET AND STATUS
-        # ======================================
-
-        information_frame = ttk.Frame(
-            main
-        )
-
-        information_frame.pack(
-            fill="x",
-            pady=8
-        )
-
-        ttk.Label(
-            information_frame,
-            textvariable=self.budget_status
-        ).pack(
-            side="left"
-        )
-
-        ttk.Label(
-            information_frame,
-            textvariable=self.status,
-            style="Status.TLabel"
-        ).pack(
-            side="right"
-        )
-
-        # ======================================
-        # GENERATE BUTTON
-        # ======================================
-
-        self.generate_button = ttk.Button(
-            main,
-            text="Generate Project",
-            style="Generate.TButton",
-            command=self.start_generation
-        )
-
-        self.generate_button.pack(
-            fill="x",
-            pady=5
-        )
-
-        # Progress indicator
-
-        self.progress = ttk.Progressbar(
-            main,
-            mode="indeterminate"
-        )
-
-        self.progress.pack(
-            fill="x",
-            pady=5
-        )
-
-        # ======================================
-        # EXECUTION LOG
-        # ======================================
-
-        log_frame = ttk.LabelFrame(
-            main,
-            text="Execution Log",
-            padding=8
-        )
-
-        log_frame.pack(
-            fill="both",
-            expand=True,
-            pady=5
-        )
-
-        self.log_output = ScrolledText(
-            log_frame,
-            height=10,
-            wrap="word",
-            background="#101827",
-            foreground="#e2e8f0",
-            insertbackground="white",
-            font=("Courier", 10),
-            state="disabled"
-        )
-
-        self.log_output.pack(
-            fill="both",
-            expand=True
-        )
-
-    # ==========================================
-    # FILE SELECTOR
-    # ==========================================
+        model = section('01  Model configuration', 'DeepSeek V4 Pro  /  Official API')
+        ttk.Label(model, text='API key').pack(anchor='w')
+        keyrow = ttk.Frame(model)
+        keyrow.pack(fill='x', pady=(4, 0))
+        self.api_entry = ttk.Entry(keyrow, textvariable=self.api_key, show='*', width=12)
+        self.api_entry.pack(side='left', fill='x', expand=True)
+        ttk.Checkbutton(keyrow, text='Show', variable=self.show_api_key,
+                        command=self.toggle_api_key).pack(side='right', padx=(8, 0))
+        docs = section('02  Architecture documents', '')
+        def selector(parent, label, variable, command):
+            ttk.Label(parent, text=label).pack(anchor='w', pady=(4, 2))
+            row = ttk.Frame(parent)
+            row.pack(fill='x')
+            ttk.Entry(row, textvariable=variable, width=12).pack(side='left', fill='x', expand=True)
+            ttk.Button(row, text='Browse', command=command).pack(side='right', padx=(6, 0))
+        selector(docs, 'Documentation', self.documentation_path, lambda: self.select_file(self.documentation_path))
+        selector(docs, 'Architecture view', self.architecture_view_path, lambda: self.select_file(self.architecture_view_path))
+        task = section('03  Implementation task', '')
+        self.task_input = ScrolledText(task, height=4, width=20, wrap='word',
+                                      bg=c['field'], fg=c['text'], insertbackground=c['text'],
+                                      relief='flat', padx=6, pady=4, font=('Segoe UI', 10))
+        self.task_input.pack(fill='x')
+        self.task_input.insert('1.0', 'Implement the supplied software architecture as a functional desktop application. Include source code, dependency information, README documentation and automated tests. Document architectural adaptations and limitations.')
+        output = section('04  Output directory', '')
+        output_row = ttk.Frame(output)
+        output_row.pack(fill='x')
+        ttk.Entry(output_row, textvariable=self.output_directory, width=12).pack(side='left', fill='x', expand=True)
+        ttk.Button(output_row, text='Browse', command=self.select_output_directory).pack(side='right', padx=(6, 0))
+        right = ttk.Frame(body, padding=10)
+        right.grid(row=0, column=1, sticky='nsew', padx=(8, 0))
+        ttk.Label(right, text='Execution console', style='Section.TLabel').pack(anchor='w')
+        ttk.Label(right, text='Live planning, generation and verification logs',
+                  style='Muted.TLabel').pack(anchor='w', pady=(2, 6))
+        self.log_output = ScrolledText(right, height=4, width=20, wrap='word',
+                                      background='#080f1c', foreground='#b8d5ee',
+                                      insertbackground=c['text'], font=('Consolas', 10),
+                                      relief='flat', padx=10, pady=10, state='disabled')
+        self.log_output.pack(fill='both', expand=True)
+        footer = ttk.Frame(main, padding=8)
+        footer.grid(row=2, column=0, sticky='ew', pady=(8, 0))
+        info = ttk.Frame(footer)
+        info.pack(fill='x')
+        ttk.Label(info, textvariable=self.budget_status).pack(side='left')
+        ttk.Label(info, textvariable=self.status, style='Status.TLabel').pack(side='right')
+        self.progress = ttk.Progressbar(footer, mode='indeterminate')
+        self.progress.pack(fill='x', pady=(4, 4))
+        self.generate_button = ttk.Button(footer, text='Generate Project',
+                                          style='Generate.TButton', command=self.start_generation)
+        self.generate_button.pack(fill='x')
 
     def create_file_selector(
         self,
@@ -537,6 +323,9 @@ class CodingAgentApp:
 
     def select_file(self, variable):
 
+        if self.is_running:
+            return
+
         filename = filedialog.askopenfilename(
             parent=self.root,
             title="Select Architecture Document",
@@ -560,6 +349,9 @@ class CodingAgentApp:
     # ==========================================
 
     def select_output_directory(self):
+
+        if self.is_running:
+            return
 
         directory = filedialog.askdirectory(
             parent=self.root,
@@ -782,6 +574,7 @@ class CodingAgentApp:
         )
 
         self.progress.start(10)
+        self.set_configuration_busy(True)
 
         self.log(
             "\n========== GENERATION STARTED =========="
@@ -987,11 +780,36 @@ class CodingAgentApp:
     # RESET APPLICATION STATE
     # ==========================================
 
+    def set_configuration_busy(self, busy):
+        # Keep compatibility with headless test fixtures.
+        if not hasattr(self, "config_panel"):
+            return
+        def lock_widgets(parent):
+            for widget in parent.winfo_children():
+                if isinstance(widget, (ttk.Entry, ttk.Button, ttk.Checkbutton)):
+                    widget.state(["disabled"] if busy else ["!disabled"])
+                elif isinstance(widget, tk.Text):
+                    widget.configure(state="disabled" if busy else "normal")
+                lock_widgets(widget)
+        lock_widgets(self.config_panel)
+        if busy:
+            self.show_api_key.set(False)
+            self.toggle_api_key()
+            self.root.focus_set()
+            self.config_panel.grid_remove()
+            self.loading_panel.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
+            self.loading_animation.start(15)
+        else:
+            self.loading_animation.stop()
+            self.loading_panel.grid_remove()
+            self.config_panel.grid()
+
     def reset_generation_state(self):
 
         self.is_running = False
 
         self.progress.stop()
+        self.set_configuration_busy(False)
 
         self.generate_button.configure(
             state="normal"
