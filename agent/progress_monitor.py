@@ -1,4 +1,3 @@
-
 import json
 
 from collections import Counter
@@ -10,13 +9,15 @@ class ProgressMonitor:
         self,
         max_repeated_calls=3,
         warning_steps=4,
-        max_no_progress_steps=8
+        max_no_progress_steps=8,
+        inspection_allowance=2
     ):
 
         self.max_repeated_calls = max_repeated_calls
         self.warning_steps = warning_steps
         self.max_no_progress_steps = max_no_progress_steps
 
+        self.inspection_allowance = inspection_allowance
         self.reset()
 
     def reset(self):
@@ -30,10 +31,13 @@ class ProgressMonitor:
         self.total_calls = 0
 
         self.step_has_progress = False
+        self.inspection_credit = self.inspection_allowance
+        self.step_has_new_inspection = False
 
     def begin_step(self):
 
         self.step_has_progress = False
+        self.step_has_new_inspection = False
 
     def create_signature(self, tool_name, arguments):
 
@@ -93,6 +97,8 @@ class ProgressMonitor:
             file_path = arguments.get("file_path")
 
             if file_path:
+                if file_path not in self.inspected_files:
+                    self.step_has_new_inspection = True
                 self.inspected_files.add(file_path)
 
         elif tool_name in ("write_file", "edit_file") and changed:
@@ -113,7 +119,10 @@ class ProgressMonitor:
 
         if self.step_has_progress:
             self.steps_without_progress = 0
+            self.inspection_credit = self.inspection_allowance
 
+        elif self.step_has_new_inspection and self.inspection_credit > 0:
+            self.inspection_credit -= 1
         else:
             self.steps_without_progress += 1
 
@@ -143,7 +152,7 @@ class ProgressMonitor:
 
         return (
             "PROGRESS MONITOR WARNING:\n"
-            f"Steps without source changes: "
+            f"Unproductive steps (after bounded inspection allowance): "
             f"{self.steps_without_progress}\n"
             f"Previously inspected files: {inspected}\n"
             f"Modified files: {modified}\n\n"

@@ -1,4 +1,3 @@
-
 import json
 import shutil
 import hashlib
@@ -8,6 +7,7 @@ from datetime import datetime, timezone
 
 from agent.agent import CodingAgent
 from agent.verifier import ProjectVerifier
+from tools.dependency_manager import DependencyManager
 from agent.persistent_budget import PersistentBudgetManager
 
 
@@ -22,7 +22,11 @@ class ImprovementPipeline:
         "venv",
         ".git",
         "build",
-        "dist"
+        "dist",
+        "node_modules",
+        "coverage",
+        ".next",
+        ".cache"
     }
 
     EXCLUDED_FILES = {
@@ -42,7 +46,8 @@ class ImprovementPipeline:
         api_key=None,
         budget=0.10,
         ledger_path=None,
-        allow_windows_execution=False
+        allow_windows_execution=False,
+        allow_dependency_installation=False
     ):
 
         self.source_directory = Path(
@@ -132,6 +137,7 @@ class ImprovementPipeline:
         )
 
         self.allow_windows_execution = allow_windows_execution is True
+        self.dependencies = DependencyManager(self.project_directory, allow_dependency_installation)
         self.api_key = api_key
         self.agent = None
         self.verifier = None
@@ -306,6 +312,15 @@ class ImprovementPipeline:
             )
         }
 
+    def verify_with_dependencies(self):
+        setup = self.dependencies.install()
+        verification = self.verifier.verify()
+        verification["dependency_setup"] = setup
+        if setup["status"] == "failed":
+            verification["success"] = False
+            verification["checks"]["dependency_setup_passed"] = False
+        return verification
+
     def run(
         self,
         improvement_task,
@@ -372,7 +387,7 @@ class ImprovementPipeline:
 
             print("\n========== BASELINE VERIFICATION ==========")
 
-            baseline = self.verifier.verify()
+            baseline = self.verify_with_dependencies()
 
             self.save_json(
                 "baseline_verification.json",
@@ -388,6 +403,9 @@ class ImprovementPipeline:
 
             baseline_summary = {
                 "checks": baseline["checks"],
+                "dependency_setup": baseline.get("dependency_setup", {}),
+                "primary_language": baseline.get("primary_language", "unknown"),
+                "test_files": baseline["test_files"],
                 "test_function_count": baseline[
                     "test_analysis"
                 ]["test_function_count"],
@@ -425,8 +443,8 @@ REQUIREMENTS:
 6. Add meaningful regression tests.
 7. Do not remove or weaken valid existing tests.
 8. Consider relevant edge cases.
-9. Check Python syntax.
-10. Execute automated tests.
+9. Detect technologies and check supported language syntax.
+10. Execute appropriate automated tests and report missing dependencies.
 11. Analyze failures and correct underlying defects.
 12. Repeat verification after corrections.
 13. Update README.md if behavior has changed.
@@ -439,6 +457,13 @@ REQUIREMENTS:
 Use relative paths.
 
 Conserve tokens and avoid unnecessary file reads.
+Preserve the existing architecture and technology stack.
+Repair corrupted source files using complete valid content.
+Review imports, exports, initialization and component interactions.
+For each requested workflow, trace reachable UI controls through handlers, APIs and stored state. Prioritize missing functionality even when baseline tests pass. Add regression tests against production code, and distinguish source review from actual UI execution. Update REQUIREMENTS_COVERAGE.md and README to match reality.
+Dependency installation is managed by the pipeline with explicit consent before baseline and final verification. Do not install packages yourself or execute arbitrary shell commands.
+- npm installation always disables lifecycle scripts. Prefer dependencies that work without native compilation or postinstall downloads. Avoid better-sqlite3, sqlite3, native bcrypt and similar packages unless explicitly required. For local SQL persistence, consider node:sqlite only after checking runtime support (Node 22.13+), including compatibility with the test runner; otherwise choose a compatible persistent alternative. Preserve required storage semantics and document adaptations. Missing native bindings require fixing the dependency and its consumers, not weakening tests or enabling scripts.
+Report missing runtimes, dependencies and external services honestly.
 
 Provide a concise final report describing:
 - Problems identified.
@@ -470,7 +495,7 @@ Provide a concise final report describing:
 
             print("\n========== FINAL VERIFICATION ==========")
 
-            verification = self.verifier.verify()
+            verification = self.verify_with_dependencies()
 
             self.save_json(
                 "verification_report.json",
@@ -490,7 +515,10 @@ Provide a concise final report describing:
             result["test_comparison"] = {
                 "before": baseline_count,
                 "after": final_count,
-                "difference": final_count - baseline_count
+                "difference": final_count - baseline_count,
+                "metric": "Python AST test function count",
+                "test_files_before": len(baseline["test_files"]),
+                "test_files_after": len(verification["test_files"])
             }
 
             after_snapshot = self.create_snapshot(

@@ -1,4 +1,6 @@
+from agent.functional_auditor import FunctionalAuditor
 from agent.verifier import ProjectVerifier
+from tools.dependency_manager import DependencyManager
 import json
 
 from pathlib import Path
@@ -28,7 +30,8 @@ class ProjectPipeline:
         budget=1.0,
         initial_cost=0.0,
         ledger_path=None,
-        allow_windows_execution=False
+        allow_windows_execution=False,
+        allow_dependency_installation=False
     ):
 
         self.output_directory = Path(
@@ -83,6 +86,7 @@ class ProjectPipeline:
             initial_cost=initial_cost
         )
 
+        self.dependencies = DependencyManager(self.project_directory, allow_dependency_installation)
         self.loader = DocumentLoader()
 
         self.preprocessor = ArchitecturePreprocessor()
@@ -143,13 +147,23 @@ class ProjectPipeline:
 
         print("\n========== PROJECT VERIFICATION ==========")
 
+        setup = self.dependencies.install()
+        self.save_json("dependency_setup.json", setup)
+        print("Dependency setup:", setup["status"])
         verification = self.verifier.verify()
+        verification["dependency_setup"] = setup
+        if setup["status"] == "failed":
+            verification["success"] = False
+            verification["checks"]["dependency_setup_passed"] = False
 
         self.save_json(
             "verification_report.json",
             verification
         )
 
+        print("\nPrimary language:", verification.get("primary_language", "unknown"))
+        print("Source files:", len(verification["source_files"]))
+        print("Test files:", len(verification["test_files"]))
         print("\nVerification checks:")
 
         for name, passed in verification["checks"].items():
@@ -159,17 +173,17 @@ class ProjectPipeline:
             print(f"{name}: {status}")
 
         print(
-            "\nSource functions:",
+            "\nPython source functions:",
             verification["source_analysis"]["function_count"]
         )
 
         print(
-            "Source classes:",
+            "Python source classes:",
             verification["source_analysis"]["class_count"]
         )
 
         print(
-            "Test functions:",
+            "Python test functions:",
             verification["test_analysis"]["test_function_count"]
         )
 
@@ -194,6 +208,9 @@ class ProjectPipeline:
         print(
             verification["test_result"]["stdout"]
         )
+
+        if verification["test_result"].get("stderr"):
+            print(verification["test_result"]["stderr"])
 
         print(
             "\nManual verification is still required "
@@ -338,8 +355,8 @@ IMPLEMENTATION REQUIREMENTS:
 5. Create a dependency manifest.
 6. Create README.md with setup and execution instructions.
 7. Generate meaningful automated tests.
-8. Check Python syntax.
-9. Execute the automated tests.
+8. Detect project technologies and check supported language syntax.
+9. Execute appropriate automated tests; report missing dependencies or unsupported runners.
 10. Correct errors and repeat verification.
 11. Document architectural adaptations and limitations.
 12. Do not leave placeholder implementations.
@@ -356,6 +373,15 @@ IMPLEMENTATION REQUIREMENTS:
 22. Report known defects and unverified behavior.
 
 Use relative file paths.
+Preserve the architecture-derived technology stack.
+Create the dependency manifest and README early, then keep them updated.
+Prioritize a runnable end-to-end core workflow before optional infrastructure.
+Implement and verify incrementally; reserve steps for integration and fixes.
+Do not install dependencies through agent tools or execute arbitrary shell commands.
+The pipeline may install approved npm dependencies before independent verification.
+Test repeated user workflows, state resets, and frontend event handlers where applicable.
+Report missing runtimes, dependencies and external services explicitly.
+Do not substitute a different stack just to obtain passing tests.
 
 Keep the implementation practical and avoid
 unnecessary complexity.
@@ -367,9 +393,12 @@ your system rules.
 Complete the project using the available tools.
 """
 
+            # Reserve part of the existing step allowance for repair.
+            repair_steps = min(30, max_agent_steps // 3)
+            generation_steps = max_agent_steps - repair_steps
             agent_report = self.agent.run(
                 generation_task,
-                max_steps=max_agent_steps
+                max_steps=generation_steps
             )
 
             self.save_text(
@@ -381,6 +410,133 @@ Complete the project using the available tools.
 
             verification = self.verify_project()
 
+            auditor = FunctionalAuditor(self.project_directory, self.agent.llm)
+            initial_audit = auditor.audit(compact_input, plan, verification.get("project_files", []))
+            self.save_json("initial_functional_audit.json", initial_audit)
+            print("Initial functional audit:", initial_audit["status"])
+            result["repair_attempted"] = False
+            incomplete = agent_report.startswith((
+                "Maximum agent steps reached.",
+                "Agent stopped without a final report."
+            ))
+            if repair_steps:
+                result["repair_reason"] = ("verification_failure_or_incomplete"
+                    if not verification["success"] or incomplete
+                    else "functional_source_review")
+                result["repair_attempted"] = True
+                self.save_json("initial_verification.json", verification)
+                self.save_text("INITIAL_AGENT_REPORT.md", agent_report)
+                initial_tools = list(self.agent.tool_history)
+                initial_context = list(self.agent.context_history)
+                diagnostics = {
+                    "functional_audit": initial_audit,
+                    "checks": verification["checks"],
+                    "syntax_result": verification["syntax_result"],
+                    "test_result": verification["test_result"],
+                    "warnings": verification["warnings"],
+                    "dependency_setup": verification.get("dependency_setup", {})
+                }
+                repair_task = (
+                    generation_task
+                    + """
+
+AUTONOMOUS REPAIR PHASE
+
+The project already exists. Improve the existing implementation.
+Do not regenerate the project from scratch.
+
+OBJECTIVE:
+Deliver the most complete runnable application possible within
+the remaining step allowance and API budget.
+
+1. PRIORITIZE
+- Review the independent verification results below.
+- Identify failed tests, incomplete requirements, missing features
+  and broken user-facing workflows.
+- Passing backend tests do not prove that the frontend works.
+- Use the original architecture as the source of requirements.
+- Do not invent unrelated features.
+
+2. INSPECT INCREMENTALLY
+- Begin with a concise list of the highest-priority defects.
+- Inspect only the files needed for the current defect.
+- Do not read the entire project before implementing changes.
+- Once a defect is identified, fix it before starting another
+  broad inspection cycle.
+- Avoid repeatedly listing directories or reading unchanged files.
+
+3. VERIFY END-TO-END FUNCTIONALITY
+For each required user-facing workflow, check the complete chain:
+
+    Visible interface
+    -> reachable control
+    -> event handler
+    -> application logic or API
+    -> state update or persistence
+    -> visible result
+
+- Ensure required backend operations are accessible through
+  appropriate frontend controls.
+- Check that buttons, forms, links and navigation are connected.
+- Verify element IDs, selectors, event listeners and API routes.
+- Check authentication, authorization and input validation.
+- Check repeated workflows, state resets, asynchronous callbacks,
+  error handling and persistence where required.
+- Do not assume a feature works simply because its API exists.
+
+4. IMPLEMENT FOCUSED REPAIRS
+- Fix the highest-priority confirmed defect first.
+- Make small, meaningful source changes.
+- Preserve existing working functionality.
+- Preserve valid tests and assertions.
+- Add meaningful regression tests for repaired functionality.
+- Never make unnecessary edits merely to satisfy progress monitoring.
+
+5. HANDLE DEPENDENCIES
+- Repair missing native bindings using compatible dependencies.
+- Preserve required persistence and application semantics.
+- npm lifecycle scripts must remain disabled.
+- Report missing dependencies instead of bypassing tests.
+- Do not substitute a different technology merely to pass tests.
+
+6. VERIFY AND FINISH
+- Run relevant tests after each substantial repair.
+- Run final syntax checks and the full available test suite.
+- Reserve sufficient steps for final verification and reporting.
+- Update documentation and requirements coverage accurately.
+- Distinguish implemented, tested, manually unverified and
+  incomplete functionality.
+- Never claim browser workflows were executed without evidence.
+- If no defect is found, report the evidence and finish.
+- If blocked, provide a useful final report instead of looping.
+
+Prioritize functional completeness over cosmetic improvements.
+
+INDEPENDENT VERIFICATION RESULTS:
+"""
+                    + json.dumps(diagnostics, ensure_ascii=False)
+                    + "\nPrevious implementation report:\n"
+                    + agent_report
+                )
+                try:
+                    agent_report = self.agent.run(repair_task, max_steps=repair_steps)
+                except Exception as error:
+                    result["repair_error"] = f"{type(error).__name__}: {error}"
+                    agent_report = "Agent stopped without a final report. Repair failed."
+                finally:
+                    self.agent.tool_history = initial_tools + [
+                        dict(entry, phase="repair") for entry in self.agent.tool_history
+                    ]
+                    self.agent.context_history = initial_context + [
+                        dict(entry, phase="repair") for entry in self.agent.context_history
+                    ]
+                self.save_text("AGENT_REPORT.md", agent_report)
+                verification = self.verify_project()
+
+            final_audit = auditor.audit(compact_input, plan, verification.get("project_files", [])) if result["repair_attempted"] else initial_audit
+            self.save_json("functional_audit.json", final_audit)
+            result["functional_audit"] = final_audit
+            print("Final functional audit:", final_audit["status"])
             result["verification"] = verification
 
             result["agent_report"] = agent_report
@@ -390,6 +546,17 @@ Complete the project using the available tools.
             if not verification["success"]:
 
                 result["status"] = "verification_failed"
+
+            elif agent_report.startswith((
+                "Maximum agent steps reached.",
+                "Agent stopped without a final report."
+            )):
+                result["success"] = False
+                result["status"] = "agent_incomplete"
+
+            elif final_audit["status"] != "no_defects_identified":
+                result["success"] = False
+                result["status"] = "functional_audit_" + final_audit["status"]
 
             elif verification["warning_count"] > 0:
 

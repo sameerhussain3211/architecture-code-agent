@@ -1,4 +1,3 @@
-
 $ErrorActionPreference = "Stop"
 
 function Assert-Success {
@@ -52,10 +51,10 @@ Assert-Success "Dependency compatibility check failed"
 Write-Host "`n[3/5] Running offline regression tests"
 
 python -m pytest `
-    test_runtime_manager.py `
-    test_windows_backend.py `
-    test_agent_edit_integration.py `
-    test_permission_propagation.py `
+    tests/test_runtime_manager.py `
+    tests/test_windows_backend.py `
+    tests/test_agent_edit_integration.py `
+    tests/test_permission_propagation.py `
     -v --tb=short
 
 Assert-Success "Regression tests failed"
@@ -96,5 +95,7 @@ Write-Host "Distribution: $Distribution"
 Write-Host "`nStarting Python runtime bundling"
 
 & (Join-Path $PSScriptRoot "bundle_runtime.ps1")
+
+& (Join-Path $PSScriptRoot "bundle_node.ps1")
 
 Write-Host "`nApplication and runtime build completed."

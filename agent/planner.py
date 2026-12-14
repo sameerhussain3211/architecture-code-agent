@@ -1,4 +1,3 @@
-
 import json
 
 from agent.llm_client import DeepSeekClient
@@ -104,7 +103,7 @@ Your implementation plan must include:
 9. Dependencies
 10. Testing strategy
 11. Application execution instructions
-12. Acceptance criteria
+12. Acceptance checklist: stable scenario IDs, role, entry point, action, expected visible result, persistence and negative cases where applicable.
 13. Architecture conflicts, assumptions and limitations
 
 IMPORTANT RULES:
@@ -120,7 +119,20 @@ IMPORTANT RULES:
 - Do not invent unsupported requirements.
 - Clearly identify deferred infrastructure requirements.
 - Prefer practical and testable implementations.
+- Supported verification: Python with pytest, and plain JavaScript (.js, .mjs, .cjs) with Jest or node:test. Prefer these when documents leave the choice open. Do not introduce TypeScript, JSX, transpilers or unsupported test runners unless explicitly required. Preserve explicit requirements and report unsupported verification honestly.
+- npm installation always disables lifecycle scripts. Prefer dependencies that work without native compilation or postinstall downloads. Avoid better-sqlite3, sqlite3, native bcrypt and similar packages unless explicitly required. For local SQL persistence, consider node:sqlite only after checking runtime support (Node 22.13+), including compatibility with the test runner; otherwise choose a compatible persistent alternative. Preserve required storage semantics and document adaptations. Missing native bindings require fixing the dependency and its consumers, not weakening tests or enabling scripts.
 - Include a dependency manifest, README and tests.
+- Plan deterministic, isolated tests with explicit setup,
+  guaranteed resource teardown and bounded asynchronous operations.
+- Define HTTP endpoint contracts, response formats and expected
+  state transitions before designing integration tests.
+- Ensure tests distinguish active and completed workflows.
+- Include failure-path tests and verify that resources are
+  released even when assertions fail.
+- Define observable acceptance scenarios for each essential user workflow, including repeated sessions, reset, invalid input and state transitions when applicable.
+- Map each scenario to production components and concrete automated tests; identify manual UI checks separately.
+- For each documented user role, specify reachable entry points, screens, controls, handlers, service operations and visible outcomes. Distinguish required workflows from optional enhancements.
+- Prioritize a runnable vertical slice and its tests before optional infrastructure.
 - Do not generate source code yet.
 
 OUTPUT CONSTRAINTS:

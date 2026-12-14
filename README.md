@@ -1,40 +1,30 @@
-
+cat > README.md <<'EOF'
 # Architecture Code Agent
 
-An autonomous, architecture-driven software engineering agent inspired by Claude Code, powered by DeepSeek V4 Pro.
+An architecture-driven autonomous coding agent inspired by Claude Code, powered by DeepSeek V4 Pro.
 
-The agent transforms software architecture documents into functional software projects through automated planning, code generation, file manipulation, execution, debugging, and verification.
+The agent transforms software architecture documents into implementation plans, source code, dependency manifests, documentation and automated tests through iterative tool-based execution.
 
-Developed by **Sameer Hussain** as part of a research evaluation assignment.
-
----
-
-## Overview
-
-Architecture Code Agent is a desktop application designed to automate the implementation of software systems from architecture specifications.
-
-Unlike conventional chatbot-based code generation, the agent can interact with a project workspace, create and modify files, execute Python programs, analyze execution errors, run automated tests, and iteratively improve generated software.
-
-The application provides a standalone Windows executable with a graphical interface and a per-project API budget of $1.00.
+It provides a standalone Windows desktop interface and supports architecture-driven generation of Python and JavaScript applications.
 
 ## Key Features
 
-- Autonomous multi-step code generation
-- DeepSeek V4 Pro integration through the official API
-- Structured architecture document preprocessing
-- Pydantic-based architecture schema validation
-- Architecture-driven implementation planning
-- Tool-based file creation, inspection, and editing
-- Python execution and automated testing
-- Autonomous debugging and iterative improvement
-- Context compression for token efficiency
-- Repeated tool-call detection and progress monitoring
-- Persistent per-project budget tracking
-- Automated project verification
-- Modern desktop graphical interface
-- Live execution logs
-- Loading animation and configuration locking
-- Standalone Windows distribution with bundled Python runtime
+- Autonomous software generation using DeepSeek V4 Pro.
+- Structured architecture document preprocessing.
+- JSON schema validation.
+- Architecture-driven implementation planning.
+- Python and JavaScript project generation.
+- Workspace-restricted file creation and modification.
+- Automated syntax checking and test execution.
+- Autonomous debugging and repair.
+- Technology and dependency detection.
+- Managed npm dependency installation.
+- Independent functional source auditing.
+- Persistent API budget management.
+- Context optimization and source integrity protection.
+- Progress monitoring and repeated tool-call detection.
+- Standalone Windows desktop application.
+- Bundled Python and Node.js runtimes.
 
 ## System Architecture
 
@@ -43,231 +33,233 @@ flowchart TD
     A[Desktop GUI] --> B[Project Pipeline]
     B --> C[Document Loader]
     C --> D[Architecture Preprocessor]
-    D --> E[Schema Validation]
+    D --> E[JSON Schema Validation]
     E --> F[Implementation Planner]
     F --> G[Autonomous Coding Agent]
-
-    G <--> H[DeepSeek V4 Pro API]
-    G <--> I[Context Manager]
-    G <--> J[Progress Monitor]
-
-    G --> K[File Tools]
-    G --> L[Command Tools]
-
-    K --> M[Project Workspace]
-    L --> M
-
-    M --> N[Project Verifier]
-    N --> O[Generated Project and Reports]
-
-    F --> P[Persistent Budget Manager]
-    G --> P
+    G --> H[File and Execution Tools]
+    H --> I[Generated Project]
+    I --> J[Dependency Management]
+    J --> K[Automated Verification]
+    K --> L[Functional Source Audit]
+    L --> M{Repair Required?}
+    M -->|Within available budget and steps| G
+    M -->|Finish or stop| N[Project and Reports]
+    O[Shared Budget Manager] --- F
+    O --- G
+    O --- L
 ```
 
-## Agent Execution Workflow
+The agent uses the language model for reasoning and decision-making,
+while local Python tools perform actual filesystem operations,
+code execution and verification.
 
-1. Load the supplied architecture documents.
-2. Extract architecture sections, code blocks, and UML diagrams.
-3. Convert architecture information into structured JSON.
-4. Validate the extracted architecture using a predefined schema.
-5. Generate an implementation plan using DeepSeek V4 Pro.
-6. Execute an autonomous tool-calling loop.
-7. Create and modify source files inside the project workspace.
-8. Execute syntax checks and automated tests.
-9. Analyze failures and attempt corrective changes.
-10. Verify the generated project and produce execution reports.
-
-The agent operates within configurable step limits and a shared project budget.
-
-## Claude Code-Inspired Design
-
-The implementation was informed by research into the following projects:
-
-- [Claude Code](https://github.com/anthropics/claude-code)
-- [Claw Code](https://github.com/ultraworkers/claw-code)
-- [How Claude Code Works](https://github.com/Windy3f3f3f3f/how-claude-code-works)
-
-The main mechanisms adopted in this simplified implementation include:
-
-| Mechanism | Implementation |
-|---|---|
-| Agent execution loop | Iterative LLM and tool interaction |
-| Tool calling | Structured tool definitions and dispatch |
-| Workspace interaction | File creation, reading, editing, and listing |
-| Command execution | Python execution and automated testing |
-| Context management | Compression of historical tool messages |
-| Progress monitoring | Detection of repeated calls and stalled execution |
-| Autonomous debugging | Error analysis and corrective source modifications |
-| Budget management | Shared and persistent API usage accounting |
-
-This project is an independent, simplified implementation rather than a reproduction of Claude Code.
-
-## Available Agent Tools
-
-| Tool | Description |
-|---|---|
-| `list_files` | Inspect the project workspace |
-| `read_file` | Read source files |
-| `write_file` | Create or overwrite files |
-| `edit_file` | Perform targeted source modifications |
-| `run_python_file` | Execute a Python program |
-| `check_syntax` | Validate Python source syntax |
-| `run_tests` | Execute automated tests using pytest |
-
-The language model selects tools according to the implementation task and previous execution results.
+The generated application's technology stack is guided by the
+supplied architecture documents rather than being permanently
+restricted to Python or desktop applications.
 
 ## Repository Structure
 
 ```text
 architecture-code-agent/
+├── .github/
+│   └── workflows/
+│       └── build-windows.yml
 ├── agent/
 │   ├── agent.py
 │   ├── llm_client.py
 │   ├── planner.py
 │   ├── pipeline.py
-│   ├── budget_manager.py
-│   ├── persistent_budget.py
+│   ├── improvement_pipeline.py
 │   ├── context_manager.py
 │   ├── progress_monitor.py
-│   ├── improvement_pipeline.py
+│   ├── functional_auditor.py
 │   └── verifier.py
 ├── document_processor/
-│   ├── loader.py
-│   ├── preprocessor.py
+│   ├── Document loading modules
+│   ├── Architecture preprocessing modules
 │   └── schema.py
 ├── tools/
 │   ├── file_tools.py
 │   ├── command_tools.py
-│   └── runtime_manager.py
+│   ├── runtime_manager.py
+│   ├── javascript_backend.py
+│   ├── dependency_manager.py
+│   └── technology_detector.py
 ├── gui/
 │   └── app.py
 ├── input_documents/
 │   ├── Architecture_Documentation.md
 │   └── Architecture_View.md
-├── docs/
 ├── packaging/
-├── .github/
-│   └── workflows/
+│   ├── build_windows.ps1
+│   ├── bundle_runtime.ps1
+│   ├── bundle_node.ps1
+│   └── README_WINDOWS.txt
+├── docs/
+│   ├── REFERENCE_RESEARCH.md
+│   └── ARCHITECTURE_COMPLIANCE.md
+├── tests/
 ├── main.py
+├── pytest.ini
 ├── requirements.txt
 ├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-The repository also includes development scripts and automated tests.
+The tree highlights the principal components. Supporting modules
+and package initialization files are omitted for readability.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Programming language | Python |
+| Agent implementation | Python 3.14 |
 | Language model | DeepSeek V4 Pro |
-| API integration | OpenAI-compatible SDK |
+| API integration | Official DeepSeek API via OpenAI-compatible SDK |
 | Desktop interface | Tkinter and ttk |
-| Data validation | Pydantic |
-| Automated testing | pytest |
+| Architecture validation | Pydantic |
+| Generated language support | Python and JavaScript |
+| JavaScript runtime | Node.js 22 |
+| JavaScript dependencies | npm |
+| Python testing | pytest |
+| JavaScript testing | Node.js test runner and Jest |
 | Windows packaging | PyInstaller |
-| Continuous integration | GitHub Actions |
+| Build automation | GitHub Actions |
 | Linux execution isolation | Bubblewrap |
 
 ## Windows Installation
 
-The Windows distribution includes the executable, required application dependencies, and a bundled Python runtime.
+The Windows distribution is designed to include the application
+executable, its dependencies, Python and Node.js runtimes.
 
-A separate Python installation is not required.
+Separate Python and Node.js installations are not intended to
+be required when using the complete validated distribution.
 
 ### Download
 
-Windows builds are available through the repository's GitHub Actions workflow:
-
-[Download Windows Build](https://github.com/sameerhussain3211/architecture-code-agent/actions)
+[Windows Build Artifacts](https://github.com/sameerhussain3211/architecture-code-agent/actions)
 
 1. Open the latest successful Windows build.
-2. Download the `ArchitectureCodeAgent-Windows-x64` artifact.
+2. Download the ArchitectureCodeAgent-Windows-x64 artifact.
 3. Extract the complete archive.
-4. Open the extracted `ArchitectureCodeAgent` folder.
-5. Double-click `ArchitectureCodeAgent.exe`.
+4. Open the ArchitectureCodeAgent directory.
+5. Double-click ArchitectureCodeAgent.exe.
 
-Keep the executable, `_internal` directory, and `runtime` directory together.
+Keep the executable, _internal and runtime directories together.
 
-GitHub authentication and repository access may be required to download workflow artifacts.
+GitHub authentication may be required to download workflow artifacts.
+
+Earlier Windows builds were successfully launched and used for
+project generation. The latest revised distribution requires
+its own build and smoke-test validation.
 
 ## Running from Source
 
 ### Prerequisites
 
-- Python 3.14, used during development
+- Python 3.14
 - Git
 - Tkinter
 - DeepSeek API key
-- Bubblewrap on Linux for generated-code execution
+- Node.js 22 and npm for JavaScript projects
+- Bubblewrap for isolated generated-code execution on Linux
 
 ### Linux Setup
 
 ```bash
 git clone https://github.com/sameerhussain3211/architecture-code-agent.git
-
 cd architecture-code-agent
 
 python3 -m venv venv
-
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-On Ubuntu, install the required system packages if they are missing:
+On Ubuntu, install missing system dependencies as required:
 
 ```bash
 sudo apt update
 sudo apt install python3-tk bubblewrap
 ```
 
-Launch the desktop application:
+Ensure Node.js and npm are available for JavaScript generation:
+
+```bash
+node --version
+npm --version
+```
+
+Launch the application:
 
 ```bash
 python main.py
 ```
 
-The API key can be entered directly through the graphical interface.
+The API key can be entered directly through the GUI.
 
-For supported development scripts, environment-based configuration is also available through `.env.example`.
-
-Never commit an actual API key to the repository.
+Environment-based configuration is also supported through
+.env.example. Never commit an actual API key.
 
 ## Using the Application
 
 1. Enter a valid DeepSeek API key.
-2. Select `Architecture_Documentation.md`.
-3. Select `Architecture_View.md`.
+2. Select Architecture_Documentation.md.
+3. Select Architecture_View.md.
 4. Enter the implementation task.
 5. Select a new or empty output directory.
-6. Click **Generate Project**.
-7. Review and accept the execution confirmation.
+6. Click Generate Project.
+7. Review the execution, dependency and budget confirmations.
 8. Monitor the live execution console.
 9. Inspect the generated project and verification reports.
 
-During generation, the configuration panel is replaced by a loading animation to prevent accidental modifications.
-
-The configuration panel is restored after completion or handled failure.
+The configuration controls are locked during generation and
+restored after completion or handled failure.
 
 ## Input Documents
 
-The agent accepts two architecture documents:
+The supplied architecture documents are available in
+input_documents/.
 
 ### Architecture_Documentation.md
 
-Contains software architecture descriptions, requirements, design decisions, component specifications, and implementation considerations.
+Contains software requirements, architecture descriptions,
+design decisions, technology specifications and implementation
+considerations.
 
 ### Architecture_View.md
 
-Contains architecture views and structured UML representations describing system components, relationships, interactions, and behavior.
+Contains architectural views and UML representations describing
+system components, relationships, interactions and behavior.
 
-The preprocessing module extracts structured information and converts it into JSON for subsequent planning and implementation.
+The preprocessor extracts sections, code blocks, UML diagrams
+and metadata into a structured JSON representation.
+
+Schema validation checks the representation's structure.
+It does not guarantee semantic correctness.
+
+## Autonomous Generation Workflow
+
+The project pipeline performs the following operations:
+
+1. Load the supplied architecture documents.
+2. Extract structured architecture information.
+3. Validate the JSON representation.
+4. Generate an implementation plan.
+5. Create the project workspace.
+6. Generate source code and supporting files.
+7. Detect the generated technology stack.
+8. Install supported dependencies when authorized.
+9. Execute syntax checks and automated tests.
+10. Perform an independent functional source audit.
+11. Attempt autonomous repair within available limits.
+12. Produce final verification and budget reports.
+
+The workflow may stop early if execution limits, budget
+constraints or unrecoverable errors are encountered.
 
 ## Generated Outputs
-
-The agent produces a project workspace and a separate reports directory.
 
 ```text
 output_directory/
@@ -285,218 +277,260 @@ output_directory/
     ├── budget_summary.json
     ├── tool_history.json
     ├── context_history.json
+    ├── dependency_setup.json
+    ├── verification_report.json
+    ├── functional_audit.json
     └── pipeline_result.json
 ```
 
-The exact generated project structure depends on the supplied architecture and implementation task.
+Additional diagnostic reports may be produced during
+verification and repair. The exact files depend on which
+pipeline stages complete successfully.
 
 ## Budget Management
 
-Each new project is assigned a maximum API budget of $1.00.
+The default project API budget is USD 1.00.
 
-The planner and coding agent share the same budget manager.
+Planning, generation, functional auditing and repair share
+the same project budget.
 
-The budget management mechanism includes:
+The budget manager supports:
 
-- Input and output token accounting
-- Cache-hit and cache-miss token accounting
-- Estimated API cost calculation
-- Pre-request budget checks
-- Persistent JSON-based budget ledger
-- Shared budget tracking across planning and implementation
-- Budget continuation for supported improvement workflows
+- Input and output token accounting.
+- Cache-hit and cache-miss token accounting.
+- Estimated request cost calculation.
+- Conservative pre-request budget checks.
+- Persistent JSON budget ledgers.
+- Budget continuation for improvement workflows.
 
-Before an API request, the system estimates its maximum potential cost and checks whether sufficient budget remains.
+Budget enforcement depends on configured model pricing,
+estimated request sizes and reported API usage.
 
-The budget ledger records accumulated usage and supports continuation of an existing project's budget.
+It is not a guaranteed provider-side spending limit.
 
-Costs are estimates based on configured model pricing and reported token usage. They are not a guaranteed provider-side spending limit.
+Reported project costs exclude unrelated development
+experiments.
 
-## Context Optimization
+## Context and Progress Management
 
-Long-running coding agents accumulate large conversation histories containing source code, tool arguments, and execution results.
+The context manager reduces unnecessary context growth by
+compressing historical tool outputs while preserving source
+code arguments and tool-call relationships.
 
-To reduce unnecessary context growth, this implementation compresses historical tool outputs and completed source-writing arguments while retaining recent interactions.
+The agent also implements:
 
-The context manager preserves tool-call relationships and allows the agent to inspect current source files when additional information is required.
+- Source integrity checks.
+- Repeated tool-call detection.
+- Progress monitoring.
+- Bounded inspection allowances.
+- Maximum execution step limits.
+- Execution timeout diagnostics.
 
-Context statistics are recorded in the generated reports.
+These mechanisms reduce repetitive behavior but do not
+guarantee successful task completion.
+
+## Dependency Management
+
+The agent detects supported Python and JavaScript project
+structures and their dependency manifests.
+
+For JavaScript projects, authorized npm installation uses
+restricted installation commands with lifecycle scripts disabled.
+
+Packages requiring native compilation or installation scripts
+may not work under this policy.
+
+Automatic Python dependency installation is not currently
+supported.
+
+Dependency installation is not a complete security sandbox.
+
+## Verification and Functional Auditing
+
+Automated verification checks:
+
+- Source file availability.
+- Test file availability.
+- README availability.
+- Dependency manifests.
+- Supported source languages.
+- Syntax correctness.
+- Automated test execution.
+
+The functional auditor independently reviews generated source
+against architecture requirements and implementation plans.
+
+It examines navigation, event handlers, application state,
+persistence and frontend/backend interactions.
+
+Audit findings are classified as supported, defective or
+uncertain.
+
+The functional auditor performs source analysis rather than
+browser-level end-to-end execution.
+
+Passing automated checks does not establish complete
+functional correctness or architecture compliance.
 
 ## Autonomous Improvement
 
-The project includes a separate improvement pipeline for refining previously generated software.
+The source-level improvement pipeline supports:
 
-The improvement pipeline supports:
+- Copying an existing project into a separate workspace.
+- Preserving the original project.
+- Baseline verification.
+- Targeted autonomous modifications.
+- Regression testing.
+- File-change reporting.
+- Continuation of an existing project budget.
 
-- Copying an existing project into a separate workspace
-- Baseline automated verification
-- Targeted autonomous modifications
-- Regression testing
-- File-change reporting
-- Original-project preservation
-- Continuation of an existing budget ledger
-
-This functionality is available through the source-level improvement workflow and is not exposed as a separate operation in the current desktop GUI.
+The improvement pipeline is not currently exposed as a
+separate operation in the desktop GUI.
 
 ## Security and Execution Safeguards
 
-The agent implements several execution safeguards:
+The implementation includes:
 
-- Workspace-relative file operations
-- Path traversal checks
-- Restricted command execution tools
-- Execution timeouts
-- Environment filtering
-- API key redaction in displayed logs
-- Explicit execution confirmation
-- Repeated tool-call detection
-- Linux execution isolation using Bubblewrap
+- Workspace-relative filesystem operations.
+- Path containment checks.
+- Restricted execution tools.
+- Execution timeouts.
+- Filtered execution environments.
+- API key redaction in displayed logs.
+- Explicit execution and dependency installation consent.
+- Bubblewrap-based generated-code isolation on Linux.
 
 ### Windows Execution
 
-Generated Python programs and tests execute using the bundled Python runtime.
+Generated Python and JavaScript code executes without an
+operating-system security sandbox on Windows.
 
-Windows execution is not sandboxed. The application requests explicit permission before executing generated code.
+Explicit execution permission is required.
 
-Users should run untrusted generated software in a disposable virtual machine or an isolated, non-administrator test account without sensitive files or credentials.
+Use a disposable virtual machine or an isolated,
+non-administrator environment without sensitive files.
 
-These safeguards reduce certain risks but do not guarantee complete security.
+These safeguards reduce risks but do not guarantee security.
 
-## Demonstration: Space Fractions
+## Evaluation: Space Fractions
 
-Space Fractions is an educational fraction-learning desktop game generated from the supplied architecture documents.
+Space Fractions is an educational fraction-learning
+application described by the supplied architecture documents.
 
-The game demonstrates the coding agent's ability to translate architecture specifications into a functional software project.
+The original architecture specifies a web-oriented system
+using Node.js, Express and distributed infrastructure.
 
-The generated application includes:
+The professor's evaluation email additionally requested a
+desktop game demonstration.
 
-- Graphical main menu
-- Interactive fraction questions
-- Score calculation
-- Pause and resume functionality
-- Score history
-- Help interface
-- Administrator authentication
-- Question creation, editing, and deletion
-- SQLite-based data persistence
-- Automated tests
+Earlier experiments explicitly adapted the game into Python
+desktop applications. Later experiments prioritized the
+technology choices in the supplied architecture documents.
 
-The supplied architecture describes a web-oriented system. For this evaluation, the generated application adapts relevant functionality into a desktop-oriented implementation.
+These experiments are reported separately.
 
-The generated game is a demonstration of the agent's capabilities rather than a complete reproduction of every distributed architecture requirement.
-
-## Windows Generation Results
-
-The following results were recorded during an actual Windows generation run using DeepSeek V4 Pro.
+### Earlier Windows Desktop Experiment
 
 | Metric | Result |
 |---|---:|
-| API budget | $1.00 |
-| Estimated generation cost | $0.470390 |
-| Remaining budget | $0.529610 |
-| Budget consumed | 47.04% |
-| Generation time | Approximately 4 minutes 33 seconds |
+| Estimated API cost | $0.470390 |
 | API requests | 51 |
-| Input tokens | 1,084,274 |
-| Output tokens | 24,336 |
-| Total tokens | 1,108,610 |
-| Cache-hit input tokens | 828,544 |
+| Generation duration | Approximately 4m 33s |
 | Generated files | 27 |
-| Python files | 23 |
 | Automated tests passed | 39 |
-| Syntax errors | 0 |
-| Verification warnings | 0 |
+| Manual checks passed | 10/11 |
 
-The project passed the automated verification checks.
+The desktop game supported gameplay, scoring, persistence,
+help and administrator question management.
 
-Manual testing confirmed 10 out of 11 functional checks. Scoring worked correctly, but explicit correct/incorrect answer feedback was missing.
+Explicit correct/incorrect feedback was missing.
 
-The generation also reached the configured maximum agent-step limit. Therefore, passing automated checks should not be interpreted as proof of complete implementation or full architecture compliance.
+This experiment demonstrated desktop generation but adapted
+the original web architecture.
 
-These results were obtained before the final cosmetic GUI redesign.
+### Architecture-Driven JavaScript Experiment
 
-## Testing and Validation
+A later generation followed the web-oriented architecture
+using Node.js and Express.
 
-The coding agent was tested incrementally throughout development.
-
-Testing covered:
-
-- DeepSeek API integration
-- File creation and modification
-- Architecture preprocessing
-- Schema validation
-- Implementation planning
-- Autonomous debugging
-- Budget management and persistence
-- Context compression
-- Progress monitoring
-- Project verification
-- Runtime detection
-- Windows execution permissions
-- GUI integration
-- Improvement pipeline
-
-### Final GUI Validation
-
-| Test category | Passed |
+| Metric | Result |
 |---|---:|
-| GUI integration checks | 16/16 |
-| Permission propagation tests | 12/12 |
-| Mock loading animation checks | 8/8 |
-| Mock failure recovery checks | 5/5 |
-| Total | 41/41 |
+| Project API budget | $1.00 |
+| Estimated generation and repair expenditure | $0.821813 |
+| Remaining estimated budget | $0.178187 |
+| API requests | 105 |
+| Final repair status | Incomplete |
 
-The redesigned interface was tested on Ubuntu, and the rebuilt Windows executable was successfully launched on another Windows computer.
+The generated project included authentication, game pages,
+question management, automated tests and supporting files.
 
-The final redesigned executable was launch-tested rather than subjected to another paid end-to-end generation run.
+Manual evaluation identified unresolved defects in gameplay
+progression, scoring and pause handling.
 
-### Running Selected Offline Tests
+The final repair attempt stopped at the conservative
+pre-request budget check without resolving these defects.
+
+Full functional correctness is not claimed.
+
+## Agent Regression Testing
+
+The final organized agent regression suite contains:
+
+| Metric | Result |
+|---|---:|
+| Test modules | 20 |
+| Tests passed | 163 |
+| Tests failed | 0 |
+| Recorded Ubuntu execution time | 4.67 seconds |
+
+Run the offline regression suite:
 
 ```bash
-python test_gui_integration.py
-
-python -m pytest test_permission_propagation.py -v
-
-python -m pytest test_runtime_manager.py test_windows_backend.py -v
+python -m pytest -q
 ```
 
-Some development tests make real DeepSeek API requests. Review individual test scripts before running the entire test suite.
+Or explicitly:
+
+```bash
+python -m pytest tests/ -q
+```
+
+The pytest configuration restricts default discovery to the
+tests directory.
+
+Historical paid API experiments have been archived separately
+from the active repository.
+
+These regression results validate the agent's tested
+components, not every application it may generate.
 
 ## Known Limitations
 
-- Generated software quality depends on the supplied architecture and model responses.
-- The agent may reach its maximum step limit before completing every requirement.
-- Automated tests do not guarantee complete functional correctness.
-- Manual GUI verification remains necessary.
-- Full architecture compliance is not automatically certified.
-- Windows generated-code execution is not sandboxed.
-- API budget enforcement relies on estimated costs.
-- The current execution and verification tools primarily target Python projects.
-- The improvement workflow is currently available through source-level scripts.
+- Generated applications may contain functional defects.
+- The agent may stop before completing all requirements.
+- Browser-level end-to-end testing is not automated.
+- Functional source auditing may miss runtime defects.
+- Full distributed architecture compliance is not established.
+- JavaScript and Python execution support is limited to
+  supported project structures and test runners.
+- Windows execution is not sandboxed.
+- Dependency installation may require manual intervention.
+- Budget enforcement is based on estimated costs.
+- The improvement pipeline is currently source-level only.
 
 ## Demonstration Video
 
-A demonstration video will be provided showing:
-
-- Standalone Windows application
-- Architecture document selection
-- Autonomous project generation
-- Live execution logs
-- Budget tracking
-- Generated project structure
-- Space Fractions desktop game
+The demonstration will cover the standalone Windows coding
+agent, architecture inputs, autonomous generation, budget
+tracking, verification reports and generated application.
 
 Video link: To be added.
 
-## Future Improvements
+## Additional Documentation
 
-- Stronger cross-platform execution isolation
-- Interactive GUI testing
-- Additional programming language support
-- Improved architecture requirement traceability
-- More efficient context selection
-- Enhanced agent termination and recovery strategies
-- GUI-based project improvement and continuation
+- [Reference Research](docs/REFERENCE_RESEARCH.md)
+- [Architecture Compliance and Evaluation](docs/ARCHITECTURE_COMPLIANCE.md)
+- [Windows Instructions](packaging/README_WINDOWS.txt)
 
 ## Author
 
@@ -505,12 +539,15 @@ Video link: To be added.
 BS Computer Science  
 Institute of Business Administration (IBA), Karachi
 
-GitHub: [sameerhussain3211](https://github.com/sameerhussain3211)
+GitHub: https://github.com/sameerhussain3211
 
 ## Acknowledgments
 
-This project was developed as part of a research evaluation assignment.
+Developed as part of a research evaluation assignment.
 
-The implementation was inspired by Claude Code and related open-source research into autonomous software engineering agents.
+The implementation is inspired by Claude Code and related
+open-source research into autonomous software engineering
+agents.
 
 The underlying language model is provided by DeepSeek.
+EOF

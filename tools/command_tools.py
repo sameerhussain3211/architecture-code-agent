@@ -1,4 +1,3 @@
-
 import os
 import sys
 import ast
@@ -8,6 +7,8 @@ import tempfile
 
 from pathlib import Path
 from tools.runtime_manager import RuntimeManager
+from tools.javascript_backend import JavaScriptBackend
+from tools.technology_detector import TechnologyDetector
 
 
 class CommandTools:
@@ -509,7 +510,7 @@ class CommandTools:
     # ==========================================
 
 
-    def run_tests(self, directory=".", timeout=120):
+    def _run_python_tests(self, directory=".", timeout=120):
 
         path = self._get_safe_path(directory)
 
@@ -535,7 +536,7 @@ class CommandTools:
     # STATIC PYTHON SYNTAX CHECKING
     # ==========================================
 
-    def check_syntax(self, directory="."):
+    def _check_python_syntax(self, directory="."):
 
         path = self._get_safe_path(directory)
 
@@ -616,4 +617,67 @@ class CommandTools:
             "error_count": len(errors),
 
             "errors": errors
+        }
+
+
+
+    def detect_technology(self):
+        return TechnologyDetector(self.workspace).detect()
+
+    def _javascript_backend(self):
+        return JavaScriptBackend(
+            self.workspace,
+            allow_windows_execution=self.allow_windows_execution
+        )
+
+    def run_javascript_file(self, file_path, timeout=30):
+        return self._javascript_backend().run_javascript_file(
+            file_path, timeout=timeout
+        )
+
+    def _languages_in_directory(self, directory):
+        path = self._get_safe_path(directory)
+        if not path.is_dir():
+            raise NotADirectoryError(str(directory))
+        technology = self.detect_technology()
+        return [language for language in technology["languages"]
+                if any(self._get_safe_path(name).is_relative_to(path)
+                       for name in technology[language]["source_files"]
+                       + technology[language]["test_files"]
+                       + technology[language]["dependency_manifests"])]
+
+    def check_syntax(self, directory="."):
+        languages = self._languages_in_directory(directory)
+        if languages == ["python"] or not languages:
+            return self._check_python_syntax(directory)
+        results = {}
+        if "python" in languages:
+            results["python"] = self._check_python_syntax(directory)
+        if "javascript" in languages:
+            results["javascript"] = self._javascript_backend().check_syntax(directory)
+        errors = [error for result in results.values() for error in result["errors"]]
+        return {
+            "success": all(r["success"] for r in results.values()),
+            "checked_files": sum(r["checked_files"] for r in results.values()),
+            "error_count": len(errors),
+            "errors": errors,
+            "language_results": results
+        }
+
+    def run_tests(self, directory=".", timeout=120):
+        languages = self._languages_in_directory(directory)
+        if languages == ["python"] or not languages:
+            return self._run_python_tests(directory, timeout)
+        results = {}
+        if "python" in languages:
+            results["python"] = self._run_python_tests(directory, timeout)
+        if "javascript" in languages:
+            results["javascript"] = self._javascript_backend().run_tests(directory, timeout)
+        success = all(r["success"] for r in results.values())
+        return {
+            "success": success,
+            "return_code": 0 if success else next(r["return_code"] for r in results.values() if not r["success"]),
+            "stdout": self._limit_output("\n".join(f"[{k}]\n{v['stdout']}" for k, v in results.items())),
+            "stderr": self._limit_output("\n".join(f"[{k}]\n{v['stderr']}" for k, v in results.items())),
+            "language_results": results
         }

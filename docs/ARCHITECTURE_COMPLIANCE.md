@@ -1,219 +1,131 @@
-
+cat > docs/ARCHITECTURE_COMPLIANCE.md <<'EOF'
 # Architecture Compliance and Evaluation Report
 
-## 1. Overview
+## 1. Evaluation Scope
 
-This report evaluates the Architecture Code Agent
-against the implementation assignment requirements
-and examines the architectural coverage of the
-generated Space Fractions desktop application.
+This report evaluates two distinct aspects of the project:
 
-Two distinct evaluation levels are considered:
-
-1. Coding agent assignment compliance.
-2. Generated software architecture compliance.
+1. Compliance of the autonomous coding agent with the assignment.
+2. Compliance of generated software with the supplied architecture.
 
 The primary deliverable is the autonomous coding agent.
 
-Space Fractions serves as a demonstration of its
-software generation capabilities.
+Space Fractions is the reference application used to evaluate
+its software generation capabilities.
 
 ## 2. Coding Agent Assignment Compliance
 
-| Assignment requirement | Implementation | Status |
+| Requirement | Implementation | Evaluation |
 |---|---|---|
-| Claude Code-inspired coding agent | Custom iterative tool-calling agent | Implemented |
-| Reference repository research | Conceptual research and design rationale | Completed at conceptual level |
+| Claude Code-inspired agent | Iterative autonomous tool calling | Implemented |
+| Reference repository research | Research and design documentation | Completed conceptually |
 | DeepSeek V4 Pro | Official API integration | Implemented |
-| No local model weights | Remote API-based inference | Satisfied |
-| Windows desktop application | Tkinter and PyInstaller | Implemented |
-| Double-click executable | ArchitectureCodeAgent.exe | Verified |
-| No preinstalled Python requirement | Bundled Python runtime | Implemented |
-| API key configuration | Desktop configuration panel | Implemented |
-| Architecture file selection | File selection controls | Implemented |
+| No local model weights | Remote API inference | Satisfied |
+| Windows desktop interface | Tkinter | Implemented |
+| Standalone executable | PyInstaller | Demonstrated in earlier builds |
+| No preinstalled Python | Bundled Python runtime | Demonstrated |
+| JavaScript runtime support | Bundled Node.js runtime | Implemented; latest build validation pending |
+| API key input | GUI configuration | Implemented |
+| Architecture file selection | GUI file controls | Implemented |
 | Task triggering | Generate Project button | Implemented |
-| Output directory selection | Directory selection control | Implemented |
-| Structured JSON preprocessing | Architecture preprocessor and schema | Implemented |
+| Output directory selection | GUI directory control | Implemented |
+| Structured JSON preprocessing | Preprocessor and schema | Implemented |
+| Implementation planning | Architecture planner | Demonstrated |
 | Project structure generation | Autonomous file tools | Demonstrated |
-| Full source code generation | Autonomous coding workflow | Demonstrated |
-| Dependency manifest | Generated requirements and project metadata | Demonstrated |
-| README documentation | Generated project README | Demonstrated |
-| Automated tests | Test generation and execution | Demonstrated |
-| Desktop game demonstration | Space Fractions | Demonstrated |
-| API cost within $1 | Estimated cost of $0.470390 | Demonstrated |
-| GitHub repository | Source code and build workflow | Available |
-| YouTube demonstration | Demonstration recording | Pending |
+| Source code generation | Autonomous coding workflow | Demonstrated |
+| Dependency manifests | Architecture-driven generation | Demonstrated |
+| README generation | Autonomous documentation | Demonstrated |
+| Automated tests | Generation and execution | Demonstrated |
+| Autonomous repair | Generation and improvement pipelines | Demonstrated with limitations |
+| API budget within USD 1 | Persistent shared budget | Demonstrated per evaluated project |
+| Desktop game demonstration | Earlier Python desktop experiments | Demonstrated historically |
+| Architecture-driven web game | Node.js and Express experiments | Partially functional |
+| GitHub repository | Source and build automation | Available |
+| YouTube demonstration | Submission video | Pending |
 
-Dockerfile generation is optional and was not required
-for the standalone desktop demonstration.
+Dockerfile generation is optional.
 
-## 3. Input Architecture Documents
+## 3. Architecture Input Processing
 
-The supplied architecture inputs are:
+The supplied documents are:
 
 - Architecture_Documentation.md
 - Architecture_View.md
 
-The architecture preprocessing mechanism extracts
-structured sections, code blocks, UML diagrams,
-and document metadata.
+The preprocessing mechanism extracts structured sections,
+code blocks, UML diagrams and document metadata.
 
 The supplied architecture view contains 13 extracted
-PlantUML blocks distributed across 11 numbered
-diagram categories.
+PlantUML blocks across 11 numbered diagram categories.
 
-These inputs guide implementation planning and
-autonomous project generation.
+The structured representation is validated before planning.
 
-Schema validation checks the extracted architecture
-representation but does not establish semantic
-correctness or implementation compliance.
+Structural validation does not establish semantic
+correctness or complete requirement coverage.
 
-## 4. Original Software Architecture
+## 4. Architecture-Driven Generation
 
-The supplied Space Fractions architecture describes
-an educational application intended to support
-fraction-learning activities.
+The final agent is designed to follow the architecture's
+specified implementation technologies where supported.
 
-Its architectural design includes:
+It does not permanently require generated applications to
+use Python, Tkinter or a desktop interface.
 
-- Game-related components.
+The agent currently supports Python and JavaScript execution,
+syntax checking and automated verification.
+
+The supplied Space Fractions architecture describes a
+web-oriented distributed application.
+
+Its responsibilities include:
+
+- Game logic and game state.
 - Question management.
 - User interaction.
 - Administrator functionality.
 - Persistent data storage.
 - Distributed service communication.
-- Cloud-oriented deployment.
-- Security and availability considerations.
+- Cloud deployment.
+- Security, performance and availability.
 
-The architecture is primarily oriented toward a
-distributed web application.
+## 5. Desktop and Web Requirements
 
-The evaluation assignment additionally requires
-the generated game to be a desktop application.
+The evaluation email requested a desktop game demonstration,
+while the supplied architecture documents describe a
+web-oriented distributed system.
 
-The implementation therefore adapts relevant
-functional responsibilities into a local desktop
-architecture.
+Earlier experiments explicitly adapted the architecture
+into a Python desktop application.
 
-## 5. Generated Desktop Architecture
+Later experiments prioritized architecture-driven technology
+selection and generated Node.js and Express applications.
 
-The Windows-generated Space Fractions application
-uses:
+These approaches demonstrate different aspects of the agent.
 
-- Python for application logic.
-- Tkinter for graphical interaction.
-- SQLite for local data persistence.
-- Modular application components.
-- pytest for automated testing.
+The earlier desktop outputs do not establish faithful
+implementation of the original distributed architecture.
 
-The generated project includes application
-controllers, game logic, data models, repositories,
-authentication functionality, and graphical views.
+The later web outputs do not satisfy the desktop-game
+preference expressed in the evaluation email.
 
-This approach prioritizes functional desktop
-execution over distributed infrastructure.
+This distinction remains an evaluation limitation.
 
-## 6. Functional Coverage
+## 6. Earlier Windows Desktop Evaluation
 
-The following table summarizes the final Windows
-generation and reported manual evaluation.
-
-| Functional capability | Evaluation |
-|---|---|
-| Desktop application launch | Verified |
-| Main menu navigation | Verified |
-| Interactive fraction questions | Verified |
-| Answer submission | Verified |
-| Correct-answer scoring | Verified |
-| Incorrect-answer scoring behavior | Verified |
-| Pause and resume | Verified |
-| Score history | Verified |
-| Score persistence after restart | Verified |
-| Help interface | Verified |
-| Administrator authentication | Verified |
-| Question creation | Verified |
-| Question editing | Verified |
-| Question deletion | Verified |
-| Explicit correct/incorrect answer feedback | Missing |
-| Introductory movie | Not verified |
-| Complete architecture requirement coverage | Not established |
-
-These capabilities are based on the reported
-Windows generation and manual testing results.
-
-The individual capability rows are more detailed
-than the original grouped manual test checklist.
-
-## 7. Architectural Responsibility Mapping
-
-| Original responsibility | Desktop adaptation |
-|---|---|
-| GameComponent | Game engine, application controller, gameplay views |
-| QuestionComponent | Question models, repositories, database operations |
-| UserComponent | Player interaction, menu, gameplay, score history |
-| AdminComponent | Authentication and question management interfaces |
-| Persistent storage | SQLite database and repository layer |
-| Service communication | Local Python method calls |
-| User interface | Tkinter desktop views |
-
-This mapping describes conceptual responsibility
-coverage rather than a formal one-to-one mapping
-of every original architecture element.
-
-## 8. Architectural Adaptations
-
-The original distributed architecture was adapted
-to support standalone desktop execution.
-
-| Original architecture | Generated adaptation |
-|---|---|
-| Node.js and Express | Python application logic |
-| Web interface | Tkinter desktop interface |
-| PostgreSQL | SQLite |
-| REST and RPC communication | Local method calls |
-| Distributed microservices | Modular desktop application |
-| Cloud deployment | Local desktop execution |
-| Container orchestration | Not implemented |
-| Distributed replication | Not implemented |
-| Distributed messaging | Not implemented |
-| Cloud monitoring infrastructure | Not implemented |
-
-These adaptations support the desktop application
-requirement but do not constitute full compliance
-with the original distributed architecture.
-
-## 9. Primary Windows Generation Results
-
-The primary evaluation used the packaged Windows
-coding agent to generate Space Fractions from the
-supplied architecture documents.
-
-### 9.1 Generation Statistics
+An earlier packaged Windows agent generated Space Fractions
+using Python, Tkinter and SQLite.
 
 | Metric | Result |
 |---|---:|
 | Allocated API budget | $1.00 |
 | Estimated API expenditure | $0.470390 |
 | Remaining budget | $0.529610 |
-| Budget utilization | 47.04% |
 | API requests | 51 |
 | Input tokens | 1,084,274 |
 | Output tokens | 24,336 |
 | Total tokens | 1,108,610 |
 | Cache-hit input tokens | 828,544 |
 | Generation duration | Approximately 4m 33s |
-
-The reported estimated expenditure remained within
-the assignment's one-dollar project budget.
-
-These statistics describe one complete generation
-experiment, not cumulative development expenditure.
-
-### 9.2 Generated Project Statistics
-
-| Metric | Result |
-|---|---:|
 | Generated files | 27 |
 | Python files | 23 |
 | Classes | 16 |
@@ -222,297 +134,279 @@ experiment, not cumulative development expenditure.
 | Detected test assertions | 57 |
 | Syntax errors | 0 |
 | Verification warnings | 0 |
+| Manual checks passed | 10/11 |
 
-### 9.3 Automated Verification
+The generated game demonstrated scoring, pause and resume,
+score history, help and administrator question management.
 
-The project passed the following automated checks:
+Explicit correct/incorrect feedback was missing.
 
-- Source files available.
-- Test files available.
-- README available.
-- Dependency manifest available.
-- Python syntax checks passed.
-- Automated tests passed.
+The agent also reached its configured maximum step limit.
 
-The verification status was recorded as checks_passed.
+The automated verification result therefore did not establish
+complete implementation.
 
-However, the agent reached its maximum execution
-step limit.
+These results belong to an earlier agent version.
 
-The agent report indicated:
+## 7. Historical Autonomous Improvement Experiment
 
-    Maximum agent steps reached.
-    The task may be incomplete.
-
-Therefore, the automated verification result does
-not establish that every requested feature was
-fully implemented.
-
-### 9.4 Manual Functional Verification
-
-| Result | Count |
-|---|---:|
-| Manual checks performed | 11 |
-| Passed | 10 |
-| Identified limitation | 1 |
-
-The identified limitation was the absence of
-explicit correct/incorrect answer feedback.
-
-Score calculation behaved correctly: the score
-increased only when the player submitted a correct
-answer.
-
-The game was retained as generated to demonstrate
-the actual output of the coding agent.
-
-No manual source repair of this Windows-generated
-game is claimed.
-
-## 10. Historical Development Experiments
-
-Several generation and improvement experiments
-were conducted during development.
-
-These experiments helped identify limitations and
-improve the coding agent.
-
-### 10.1 Initial Generation Experiment
-
-The original generation produced the following
-results:
-
-| Metric | Result |
-|---|---:|
-| API requests | 19 |
-| Input tokens | 359,207 |
-| Output tokens | 21,280 |
-| Total tokens | 380,487 |
-| Estimated API cost | $0.120050 |
-| Generation duration | Approximately 2m 51s |
-| Python files | 28 |
-| Automated tests passed | 54 |
-| Syntax errors | 0 |
-| Verification warnings | 0 |
-| Reported manual checks passed | 13 |
-
-Despite passing automated verification, additional
-manual inspection identified gameplay and validation
-limitations.
-
-These findings motivated improvements to the agent's
-tooling, quality review instructions, and verification
-workflow.
-
-The initial experiment is not the primary final
-Windows evaluation.
-
-### 10.2 Autonomous Improvement Experiment
-
-A subsequent Linux generation experiment was
-improved through the autonomous improvement pipeline.
-
-The improvement workflow preserved the original
-project and operated on a separate copy.
-
-The combined generation and improvement results were:
+A separate Linux desktop generation experiment was improved
+through the autonomous improvement pipeline.
 
 | Metric | Result |
 |---|---:|
 | Combined API requests | 84 |
-| Combined estimated API cost | $0.674520 |
-| Remaining project budget | $0.325480 |
-| Baseline automated tests passed | 28 |
-| Baseline automated tests failed | 6 |
-| Final automated tests passed | 37 |
-| Final automated tests failed | 0 |
+| Combined estimated cost | $0.674520 |
+| Remaining budget | $0.325480 |
+| Baseline tests passed | 28 |
+| Baseline tests failed | 6 |
+| Final tests passed | 37 |
+| Final tests failed | 0 |
 | Final syntax errors | 0 |
 | Final verification warnings | 0 |
 | Reported manual checks passed | 16 |
 | Modified files | 5 |
 | Original project preserved | Yes |
 
-The improvement experiment demonstrated the agent's
-ability to investigate errors, modify existing source
-code, and repeat verification within a shared
+This experiment demonstrated autonomous modification,
+regression testing and shared-budget continuation.
+
+The generated application was explicitly desktop-oriented.
+It should not be interpreted as a complete implementation
+of the original distributed architecture.
+
+## 8. Architecture-Driven JavaScript Evaluation
+
+Later experiments generated Space Fractions using JavaScript,
+Node.js and Express in accordance with the web-oriented
+architecture.
+
+The latest evaluated generation included:
+
+- User authentication.
+- Game pages and navigation.
+- Question presentation.
+- Administrator question management.
+- Source code and dependency manifests.
+- Automated tests.
+- Verification and functional audit reports.
+
+### Latest Recorded Budget Results
+
+| Metric | Result |
+|---|---:|
+| Allocated project budget | $1.00 |
+| Estimated cumulative expenditure | $0.821813 |
+| Remaining estimated budget | $0.178187 |
+| API requests | 105 |
+| Input tokens | 3,173,066 |
+| Output tokens | 65,054 |
+| Total tokens | 3,238,120 |
+| Cache-hit input tokens | 2,840,320 |
+| Cache-miss input tokens | 332,746 |
+
+The cumulative expenditure includes generation, auditing
+and repair attempts associated with this project.
+
+It does not include unrelated development experiments.
+
+### Automated Verification
+
+The generated project passed source availability,
+dependency manifest, README and syntax checks.
+
+The complete automated test suite did not pass.
+
+Diagnostic execution observed 32 passing tests and two
+failing tests before a timeout.
+
+The failures involved question-management response
+expectations and repeated-game statistics.
+
+The test process also exhibited incomplete resource cleanup.
+
+### Functional Source Audit
+
+A subsequent source audit produced:
+
+| Finding classification | Count |
+|---|---:|
+| Supported | 24 |
+| Uncertain | 4 |
+| Defect | 2 |
+| Total | 30 |
+
+The audit was based on source inspection.
+
+Browser-level verification was not performed by the auditor.
+
+Subsequent manual browser testing identified gameplay
+defects that the source audit had not detected.
+
+### Manual Functional Evaluation
+
+| Capability | Latest observed result |
+|---|---|
+| Application launch | Working |
+| Authentication | Working |
+| Menu navigation | Working |
+| Game start | Working |
+| Question presentation | Working |
+| Help interface | Working |
+| Administrator access | Working |
+| Question creation | Working |
+| Question deletion | Working |
+| Question editing | Not confirmed |
+| Logout | Working |
+| Score progression | Defective |
+| Game completion | Defective |
+| Pause interaction | Defective |
+| Resume interaction | Not established |
+
+Submitting an answer caused the browser to reload the
+game-start route, which initialized a new game session.
+
+This reset gameplay progression and prevented normal
+completion and score accumulation.
+
+The pause form navigated to a JSON response rather than
+maintaining an interactive paused game interface.
+
+### Final Repair Attempt
+
+A targeted autonomous repair attempt was performed on a
+separate copy of the generated project.
+
+The original project was preserved.
+
+The repair attempt stopped when the conservative estimated
+maximum cost of the next API request exceeded the remaining
 project budget.
 
-This was a separate development experiment and
-must not be confused with the final Windows
-generation statistics.
+No source modifications were completed during that final
+repair attempt.
 
-## 11. Final Coding Agent GUI Validation
+The latest generated application therefore remains
+partially functional.
 
-The desktop interface was redesigned after the
-primary Windows generation experiment.
+## 9. Final Agent Regression Evaluation
 
-The final interface includes:
+The final repository organizes offline tests into tests/.
 
-- Modern dark-themed presentation.
-- Two-column configuration and execution layout.
-- Live execution console.
-- Loading animation during generation.
-- Configuration locking.
-- Configuration restoration after completion.
-- Configuration restoration after handled failure.
-
-The final GUI validation results were:
-
-| Test category | Passed |
+| Metric | Result |
 |---|---:|
-| GUI integration checks | 16/16 |
-| Security permission propagation | 12/12 |
-| Manual mock loading checks | 8/8 |
-| Manual mock failure recovery checks | 5/5 |
-| Total | 41/41 |
+| Test modules | 20 |
+| Tests passed | 163 |
+| Tests failed | 0 |
+| Recorded execution time | 4.67 seconds |
+| Evaluation platform | Ubuntu |
 
-The automated regression and mock GUI tests were
-performed without additional DeepSeek API expenditure.
+The suite covers tested aspects of:
 
-The redesigned Windows executable was rebuilt
-through GitHub Actions and successfully launched
-on another Windows computer.
+- File operations and source integrity.
+- Context management.
+- Progress monitoring.
+- Persistent budget continuation.
+- Runtime detection.
+- Windows execution permissions.
+- JavaScript execution.
+- Technology detection.
+- Dependency management.
+- Project verification.
+- Functional auditing.
+- Pipeline integration.
 
-A new paid end-to-end generation experiment was
-not performed using the redesigned executable.
+Run:
 
-## 12. Non-Functional Requirements
+    python -m pytest tests/ -q
 
-| Requirement area | Evaluation |
+These results validate the tested agent components.
+
+They do not establish that every generated application
+is functionally complete.
+
+## 10. Non-Functional Architecture Compliance
+
+| Requirement | Evaluation |
 |---|---|
-| Local desktop usability | Demonstrated |
-| Local question and score persistence | Demonstrated |
-| Administrator authentication | Demonstrated |
+| Local application usability | Partially demonstrated |
+| Authentication | Demonstrated |
+| Question management | Partially demonstrated |
 | Complete authorization policy | Not verified |
+| Full microservice deployment | Not established |
+| PostgreSQL production deployment | Not established |
+| Distributed caching and messaging | Not established |
+| Horizontal scalability | Not implemented or verified |
 | Performance under 1,000 concurrent users | Not verified |
-| Distributed scalability | Not implemented |
 | Cloud availability targets | Not verified |
 | Disaster recovery objectives | Not verified |
-| Distributed replication | Not implemented |
+| Distributed replication | Not verified |
 | Production security compliance | Not established |
 
-The desktop adaptation does not implement the
-distributed infrastructure required to evaluate
-the original cloud-oriented non-functional targets.
+The generated prototypes do not establish complete
+production infrastructure compliance.
 
-## 13. Coding Agent Security Safeguards
+## 11. Security and Execution
 
-The coding agent implements:
+The coding agent includes workspace containment checks,
+restricted execution tools, execution timeouts, filtered
+environments and explicit permission controls.
 
-- Workspace-restricted file operations.
-- Path containment checks.
-- Restricted execution tools.
-- Execution timeouts.
-- Environment filtering.
-- API key redaction in displayed logs.
-- Explicit execution confirmation.
-- Linux Bubblewrap-based isolation.
-- Windows execution permission controls.
+Linux generated-code execution uses Bubblewrap isolation.
 
-Generated Python programs and tests execute without
-a security sandbox on Windows.
+Windows generated-code execution is not sandboxed.
 
-Explicit user consent is required before execution.
+Managed npm dependency installation requires authorization
+and disables package lifecycle scripts.
 
-Untrusted generated software should be evaluated
-in an isolated, non-administrator environment.
+Dependency installation is not fully sandboxed.
 
-These safeguards reduce certain risks but do not
-establish complete security.
+Generated applications should be reviewed and executed in
+isolated environments without sensitive information.
 
-## 14. Source Documentation Limitations
+## 12. Known Limitations
 
-The supplied architecture documentation contains
-areas that require clarification, including:
-
-- Incomplete requirements traceability information.
-- Incomplete testing coverage information.
-- Differences in component enumeration.
-- Availability and error-budget targets requiring
-  reconciliation.
-- Distributed architecture assumptions that differ
-  from the desktop demonstration requirement.
-
-These limitations affect the ability to establish
-a complete architecture compliance assessment.
-
-The agent therefore documents architectural
-adaptations rather than claiming complete
-implementation equivalence.
-
-## 15. Known Limitations
-
-### Coding Agent
-
-- Generation may stop at the maximum step limit.
-- Automated verification cannot prove complete
-  functional correctness.
-- Context compression may omit useful historical
-  information.
-- Budget calculations depend on configured pricing
-  and reported API usage.
+- Maximum agent steps can prevent task completion.
+- Budget constraints can prevent successful repair.
+- Generated tests may be incomplete or incorrect.
+- Source auditing can miss runtime interaction defects.
+- Browser-level end-to-end testing is not automated.
+- Full architecture compliance is not automatically certified.
+- Unsupported dependencies may require manual intervention.
 - Windows execution is not sandboxed.
-- Execution and verification primarily target
-  Python projects.
-- Complete requirement traceability is not automated.
-- The improvement pipeline is not currently exposed
-  as a separate desktop GUI operation.
+- Budget enforcement relies on estimated API costs.
+- The latest Windows distribution requires build validation.
+- The desktop versus web demonstration requirement remains
+  unresolved.
 
-### Generated Space Fractions Application
+## 13. Future Improvements
 
-- Explicit correct/incorrect answer feedback is
-  missing in the primary Windows-generated game.
-- Complete introductory movie implementation has
-  not been verified.
-- Full distributed architecture is not implemented.
-- Cloud scalability and availability targets are
-  not verified.
-- Production-level security and authorization
-  compliance have not been established.
-- Comprehensive automated GUI end-to-end testing
-  has not been performed.
+- Architecture-derived browser-level acceptance testing.
+- More efficient context selection during repair.
+- Improved prioritization of confirmed functional defects.
+- Stronger cross-platform execution isolation.
+- Improved test cleanup and timeout recovery.
+- More comprehensive requirement traceability.
+- Additional language and framework support.
+- GUI-based improvement and budget continuation.
 
-## 16. Overall Evaluation
+## 14. Conclusion
 
-The Architecture Code Agent demonstrates the ability
-to transform supplied architecture documents into
-a functional software project through:
+The Architecture Code Agent demonstrates autonomous
+architecture preprocessing, planning, code generation,
+tool execution, verification and iterative repair.
 
-- Structured document preprocessing.
-- Architecture-driven planning.
-- Autonomous code generation.
-- Tool-based workspace interaction.
-- Automated testing.
-- Iterative debugging.
-- Budget-aware execution.
-- Project verification.
+Earlier desktop experiments and later architecture-driven
+JavaScript experiments demonstrate its capabilities under
+a constrained API budget.
 
-The primary Windows experiment generated a functional
-desktop game with 39 passing automated tests and an
-estimated API cost of $0.470390.
+The final agent regression suite passed all 163 tests.
 
-The standalone Windows distribution and desktop
-interface satisfy the main application delivery
-requirements demonstrated during testing.
+However, the latest generated application retains
+functional defects, and complete distributed architecture
+compliance has not been established.
 
-The generated game represents a desktop-oriented
-adaptation of the supplied architecture rather than
-a complete production implementation of its original
-distributed design.
-
-Full architecture compliance is not claimed.
-
-## 17. Conclusion
-
-The project demonstrates a practical, simplified
-autonomous coding agent capable of generating and
-verifying software from architecture specifications
-within a constrained API budget.
-
-The results provide evidence of autonomous software
-generation, debugging, verification, and standalone
-desktop delivery.
-
-The remaining limitations are documented to ensure
-that the evaluation accurately represents the
-implemented system and its observed capabilities.
+The project is presented as a simplified autonomous
+coding-agent research prototype rather than a production-ready
+software generation system.
+EOF

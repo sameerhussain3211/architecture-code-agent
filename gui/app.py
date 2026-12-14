@@ -1,4 +1,3 @@
-
 import tkinter as tk
 import threading
 import queue
@@ -234,7 +233,7 @@ class CodingAgentApp:
                                       bg=c['field'], fg=c['text'], insertbackground=c['text'],
                                       relief='flat', padx=6, pady=4, font=('Segoe UI', 10))
         self.task_input.pack(fill='x')
-        self.task_input.insert('1.0', 'Implement the supplied software architecture as a functional desktop application. Include source code, dependency information, README documentation and automated tests. Document architectural adaptations and limitations.')
+        self.task_input.insert('1.0', 'Implement the supplied software architecture as a functional application using the documented technology stack and application type. Include source code, dependency information, README documentation and automated tests. Document architectural adaptations and limitations.')
         output = section('04  Output directory', '')
         output_row = ttk.Frame(output)
         output_row.pack(fill='x')
@@ -530,7 +529,7 @@ class CodingAgentApp:
         if sys.platform == "win32":
             confirmed = messagebox.askyesno(
                 "Allow unsandboxed Windows execution?",
-                "Generated Python code and tests will run with your Windows "
+                "Generated code and tests will run with your Windows "
                 "user permissions. They may access files and the network. "
                 "Environment filtering is not a security sandbox.\n\n"
                 "Use a disposable VM or isolated test account without personal "
@@ -555,6 +554,14 @@ class CodingAgentApp:
         )
         if not confirmed:
             return
+
+        settings["allow_dependency_installation"] = messagebox.askyesno(
+            "Allow npm dependency installation?",
+            "Download registry packages for this project? Lifecycle scripts are disabled, "
+            "but installation is not sandboxed and packages may be unsafe. "
+            "Use an isolated test account or VM. Declining skips installation.",
+            default="no", parent=self.root
+        )
 
         # Update application state
 
@@ -658,7 +665,8 @@ class CodingAgentApp:
                         budget=settings["budget"],
 
                         initial_cost=0.0,
-                        allow_windows_execution=settings.get("allow_windows_execution") is True
+                        allow_windows_execution=settings.get("allow_windows_execution") is True,
+                        allow_dependency_installation=settings.get("allow_dependency_installation") is True
                     )
 
                     result = pipeline.run(
@@ -670,7 +678,7 @@ class CodingAgentApp:
                             settings["user_task"]
                         ),
 
-                        max_agent_steps=50
+                        max_agent_steps=90
                     )
 
             # Redact API key from displayed errors

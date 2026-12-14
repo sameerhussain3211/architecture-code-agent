@@ -56,3 +56,7 @@ Thumbs.db
 
 # Accidental development files
 /=
+
+# JavaScript dependencies
+node_modules/
+coverage/

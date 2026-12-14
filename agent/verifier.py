@@ -1,11 +1,10 @@
-
 import ast
-import re
 
 from pathlib import Path
 
 from tools.file_tools import FileTools
 from tools.command_tools import CommandTools
+from tools.technology_detector import TechnologyDetector
 
 
 class ProjectVerifier:
@@ -29,14 +28,7 @@ class ProjectVerifier:
 
     def collect_files(self):
 
-        return [
-            filename
-            for filename in self.files.list_files()
-            if not any(
-                part in self.excluded_directories
-                for part in Path(filename).parts
-            )
-        ]
+        return TechnologyDetector(self.workspace).collect_files()
 
     def is_test_file(self, filename):
 
@@ -209,67 +201,55 @@ class ProjectVerifier:
 
     def verify(self):
 
-        project_files = self.collect_files()
-
-        python_files = [
-            filename
-            for filename in project_files
-            if filename.endswith(".py")
-        ]
-
-        test_files = [
-            filename
-            for filename in python_files
-            if self.is_test_file(filename)
-        ]
-
-        source_files = [
-            filename
-            for filename in python_files
-            if filename not in test_files
-            and Path(filename).name != "conftest.py"
-        ]
-
-        source_analysis = self.inspect_source_files(
-            source_files
-        )
-
-        test_analysis = self.inspect_test_files(
-            test_files
-        )
-
+        technology = self.commands.detect_technology()
+        project_files = technology["project_files"]
+        python = technology["python"]
+        javascript = technology["javascript"]
+        python_files = [f for f in project_files if Path(f).suffix.lower() == ".py"]
+        javascript_files = [f for f in project_files if Path(f).suffix.lower() in {".js", ".mjs", ".cjs"}]
+        source_files = sorted(python["source_files"] + javascript["source_files"])
+        test_files = sorted(python["test_files"] + javascript["test_files"])
+        manifests = sorted(set(python["dependency_manifests"] + javascript["dependency_manifests"]))
+        source_analysis = self.inspect_source_files(python["source_files"])
+        test_analysis = self.inspect_test_files(python["test_files"])
+        source_analysis["analysis_language"] = "python"
+        test_analysis["analysis_language"] = "python"
+        for filename in javascript["source_files"] + javascript["test_files"]:
+            analysis = test_analysis if filename in test_files else source_analysis
+            try:
+                content = self.files.read_file(filename)
+                if not content.strip():
+                    analysis["warnings"].append({"file": filename, "issue": "Empty JavaScript file"})
+            except (OSError, UnicodeError) as error:
+                analysis["warnings"].append({"file": filename, "issue": str(error)})
+        if javascript["package_error"]:
+            source_analysis["warnings"].append({"file": "package.json", "issue": javascript["package_error"]})
         syntax_result = self.commands.check_syntax()
-
         test_result = self.commands.run_tests()
+        readme_exists = ("README.md" in project_files and bool(self.files.read_file("README.md").strip()))
 
-        readme = self.workspace / "README.md"
-
-        readme_exists = (
-            readme.is_file()
-            and bool(
-                self.files.read_file("README.md").strip()
-            )
-        )
-
-        manifests = [
-            filename
-            for filename in [
-                "requirements.txt",
-                "pyproject.toml",
-                "setup.py"
-            ]
-            if (self.workspace / filename).is_file()
-        ]
+        unsupported = [name for name in project_files
+                       if Path(name).suffix.lower() in TechnologyDetector.UNSUPPORTED_EXTENSIONS]
+        if unsupported:
+            message = "Unsupported source formats: " + ", ".join(unsupported)
+            syntax_result = dict(syntax_result, success=False)
+            syntax_result["errors"] = list(syntax_result.get("errors", [])) + [{"file": None, "line": None, "error": message}]
+            syntax_result["error_count"] = len(syntax_result["errors"])
+            test_result = dict(test_result, success=False, stderr=(test_result.get("stderr") or "") + "\n" + message)
 
         checks = {
             "source_files_exist": bool(source_files),
             "test_files_exist": bool(test_files),
             "readme_exists": readme_exists,
-            "dependency_manifest_exists": bool(manifests),
+            "dependency_manifest_exists": bool(manifests) and all(technology[lang]["dependency_manifests"] for lang in technology["languages"]) and not javascript["package_error"],
             "syntax_check_passed": syntax_result["success"],
             "automated_tests_passed": test_result["success"]
         }
 
+        coverage_report_present = (
+            "REQUIREMENTS_COVERAGE.md" in project_files
+            and bool(self.files.read_file("REQUIREMENTS_COVERAGE.md").strip())
+        )
         warnings = (
             source_analysis["warnings"]
             + test_analysis["warnings"]
@@ -280,6 +260,11 @@ class ProjectVerifier:
             "checks": checks,
             "total_files": len(project_files),
             "python_files": len(python_files),
+            "javascript_files": len(javascript_files),
+            "primary_language": technology["primary_language"],
+            "languages": technology["languages"],
+            "technology": technology,
+            "unsupported_source_files": unsupported,
             "source_files": source_files,
             "test_files": test_files,
             "project_files": project_files,
@@ -290,6 +275,12 @@ class ProjectVerifier:
             "test_result": test_result,
             "warnings": warnings,
             "warning_count": len(warnings),
+            "functional_verification": {
+                "requirements_coverage_report_present": coverage_report_present,
+                "coverage_independently_verified": False,
+                "ui_workflows_independently_verified": False,
+                "scope": "Automated syntax and generated test execution only"
+            },
             "manual_verification_required": True,
             "architecture_compliance_verified": False
         }

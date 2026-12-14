@@ -17,8 +17,16 @@ class ContextManager:
         self.max_tool_output_chars = max_tool_output_chars
         self.recent_tool_results = recent_tool_results
         self.compressed_output_chars = compressed_output_chars
+
+        # Retained for backward compatibility.
+        # Historical source arguments are no longer compressed.
+
         self.recent_source_calls = recent_source_calls
         self.compressed_source_chars = compressed_source_chars
+
+    # ==========================================
+    # TRUNCATE LONG TOOL OUTPUT
+    # ==========================================
 
     def truncate_text(self, text, limit):
 
@@ -26,6 +34,7 @@ class ContextManager:
             return text
 
         half = max(1, limit // 2)
+
         removed = len(text) - (half * 2)
 
         return (
@@ -34,19 +43,31 @@ class ContextManager:
             + text[-half:]
         )
 
+    # ==========================================
+    # NORMALIZE MESSAGES
+    # ==========================================
+
     def normalize_message(self, message):
 
         if isinstance(message, dict):
+
             return deepcopy(message)
 
         if hasattr(message, "model_dump"):
-            return message.model_dump(
-                exclude_none=True
+
+            return deepcopy(
+                message.model_dump(
+                    exclude_none=True
+                )
             )
 
         raise TypeError(
             "Unsupported message type"
         )
+
+    # ==========================================
+    # ESTIMATE CONTEXT SIZE
+    # ==========================================
 
     def estimate_characters(self, messages):
 
@@ -62,140 +83,47 @@ class ContextManager:
             )
         )
 
+    # ==========================================
+    # PRESERVE HISTORICAL SOURCE ARGUMENTS
+    # ==========================================
+
     def compress_source_arguments(self, messages):
 
-        completed_calls = set()
+        """
+        Retained for backward compatibility.
 
-        for message in messages:
+        Historical source arguments must remain intact.
 
-            if message.get("role") == "tool":
-
-                call_id = message.get(
-                    "tool_call_id"
-                )
-
-                if call_id:
-                    completed_calls.add(call_id)
-
-        source_calls = []
-
-        for message in messages:
-
-            if message.get("role") != "assistant":
-                continue
-
-            for tool_call in (
-                message.get("tool_calls") or []
-            ):
-
-                function = tool_call.get(
-                    "function", {}
-                )
-
-                tool_name = function.get("name")
-
-                if tool_name not in (
-                    "write_file",
-                    "edit_file"
-                ):
-                    continue
-
-                if tool_call.get("id") not in completed_calls:
-                    continue
-
-                source_calls.append(tool_call)
-
-        if self.recent_source_calls > 0:
-
-            older_calls = source_calls[
-                :-self.recent_source_calls
-            ]
-
-        else:
-
-            older_calls = source_calls
-
-        for tool_call in older_calls:
-
-            function = tool_call["function"]
-
-            try:
-
-                arguments = json.loads(
-                    function["arguments"]
-                )
-
-            except (
-                KeyError,
-                TypeError,
-                json.JSONDecodeError
-            ):
-
-                continue
-
-            if not isinstance(arguments, dict):
-                continue
-
-            if function["name"] == "write_file":
-
-                fields = ["content"]
-
-            else:
-
-                fields = [
-                    "old_text",
-                    "new_text"
-                ]
-
-            modified = False
-
-            for field in fields:
-
-                value = arguments.get(field)
-
-                if not isinstance(value, str):
-                    continue
-
-                if len(value) <= self.compressed_source_chars:
-                    continue
-
-                marker = (
-                    "[Historical tool argument omitted: "
-                    f"{len(value)} characters. "
-                    "This is a compressed record, "
-                    "not executable source code. "
-                    "Consult the tool result for the "
-                    "operation outcome. Use read_file "
-                    "if current file contents are needed.]"
-                )
-
-                if len(marker) < len(value):
-
-                    arguments[field] = marker
-                    modified = True
-
-            if modified:
-
-                function["arguments"] = json.dumps(
-                    arguments,
-                    ensure_ascii=False,
-                    separators=(",", ":")
-                )
+        Replacing source code with compression markers
+        can cause the language model to reproduce those
+        markers in subsequent file-writing operations.
+        """
 
         return messages
 
+    # ==========================================
+    # PREPARE MESSAGES FOR THE LLM
+    # ==========================================
+
     def prepare_messages(self, messages):
+
+        # Create independent copies to ensure the original
+        # conversation history is never modified.
 
         prepared = [
             self.normalize_message(message)
             for message in messages
         ]
 
+        # Identify tool result messages.
+
         tool_indices = [
             index
             for index, message in enumerate(prepared)
             if message.get("role") == "tool"
         ]
+
+        # Preserve more detail in recent tool results.
 
         if self.recent_tool_results > 0:
 
@@ -208,6 +136,8 @@ class ContextManager:
         else:
 
             recent_indices = set()
+
+        # Compress only tool result content.
 
         for index in tool_indices:
 
@@ -231,11 +161,19 @@ class ContextManager:
                 limit
             )
 
-        prepared = self.compress_source_arguments(
-            prepared
-        )
+        # IMPORTANT:
+        # Never compress assistant tool-call arguments.
+        # Preserve write_file content and edit_file
+        # old_text/new_text exactly as originally supplied.
+        #
+        # System messages, user messages, tool-call IDs
+        # and historical source arguments remain intact.
 
         return prepared
+
+    # ==========================================
+    # CONTEXT STATISTICS
+    # ==========================================
 
     def get_statistics(
         self,
