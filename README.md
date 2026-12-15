@@ -1,4 +1,3 @@
-cat > README.md <<'EOF'
 # Architecture Code Agent
 
 An architecture-driven autonomous coding agent inspired by Claude Code, powered by DeepSeek V4 Pro.
@@ -6,6 +5,11 @@ An architecture-driven autonomous coding agent inspired by Claude Code, powered 
 The agent transforms software architecture documents into implementation plans, source code, dependency manifests, documentation and automated tests through iterative tool-based execution.
 
 It provides a standalone Windows desktop interface and supports architecture-driven generation of Python and JavaScript applications.
+
+## Demonstration and Downloads
+
+- [Watch the complete demonstration on YouTube](https://youtu.be/SU63sJ6afSs)
+- [Download the Windows distribution and generated Space Fractions project (v1.0.0)](https://github.com/sameerhussain3211/architecture-code-agent/releases/tag/v1.0.0)
 
 ## Key Features
 
@@ -138,21 +142,18 @@ be required when using the complete validated distribution.
 
 ### Download
 
-[Windows Build Artifacts](https://github.com/sameerhussain3211/architecture-code-agent/actions)
+[Architecture Code Agent v1.0.0](https://github.com/sameerhussain3211/architecture-code-agent/releases/tag/v1.0.0)
 
-1. Open the latest successful Windows build.
-2. Download the ArchitectureCodeAgent-Windows-x64 artifact.
-3. Extract the complete archive.
-4. Open the ArchitectureCodeAgent directory.
-5. Double-click ArchitectureCodeAgent.exe.
+1. Download `ArchitectureCodeAgent-Windows-x64.zip` from the release assets.
+2. Extract the complete archive (including any nested distribution archive).
+3. Open the ArchitectureCodeAgent directory.
+4. Double-click ArchitectureCodeAgent.exe.
 
-Keep the executable, _internal and runtime directories together.
+Keep the executable, `_internal` and `runtime` directories together.
 
-GitHub authentication may be required to download workflow artifacts.
+The final Windows build succeeded and the packaged agent was launched and used to generate and test Space Fractions. No separate Python or Node.js installation was needed for that demonstration.
 
-Earlier Windows builds were successfully launched and used for
-project generation. The latest revised distribution requires
-its own build and smoke-test validation.
+[Windows build workflow](https://github.com/sameerhussain3211/architecture-code-agent/actions)
 
 ## Running from Source
 
@@ -448,7 +449,7 @@ Explicit correct/incorrect feedback was missing.
 This experiment demonstrated desktop generation but adapted
 the original web architecture.
 
-### Architecture-Driven JavaScript Experiment
+### Earlier Architecture-Driven JavaScript Experiment
 
 A later generation followed the web-oriented architecture
 using Node.js and Express.
@@ -471,6 +472,41 @@ The final repair attempt stopped at the conservative
 pre-request budget check without resolving these defects.
 
 Full functional correctness is not claimed.
+
+### Final Windows Evaluation (v1.0.0)
+
+The final Windows distribution generated a fresh Space Fractions application using Node.js, Express, HTML, CSS and JavaScript.
+
+| Metric | Result |
+|---|---:|
+| Windows executable build | Successful |
+| Coding agent regression tests | 163 passed |
+| Generated application tests | 46 passed |
+| JavaScript syntax checks | 21 passed |
+| Generated project files | 33 |
+| Generation duration | 5 minutes 55 seconds |
+| API requests | 67 |
+| Project API budget | $1.00 |
+| Estimated API cost | $0.613032 |
+| Remaining estimated budget | $0.386968 |
+| Automated project verification | Passed |
+| Final functional audit | Inconclusive |
+| Overall pipeline status | `functional_audit_inconclusive` |
+
+During functional review, the agent identified and repaired a defect involving deletion of questions used in active games. It added two regression tests, increasing the passing test count from 44 to 46.
+
+The generated application uses a modular monolith and persistent JSON storage instead of the documented distributed infrastructure. It is browser-based, prioritizing the supplied web architecture over the desktop game format requested in the evaluation email. Full architecture compliance, production performance, scalability and availability remain unverified. The source audit does not constitute browser-level automated verification.
+
+The release includes `Space-Fractions-Generated.zip`, containing the generated source, tests, dependency manifests, documentation and generation reports. The dependency directory `node_modules` is excluded.
+
+To run the generated game with Node.js 18 or newer available on PATH, extract the archive, enter its `project` directory and run:
+
+```bash
+npm ci --ignore-scripts
+npm start
+```
+
+Open http://localhost:3000/. The bundled Node.js runtime can also be used to run `src/server.js` once dependencies are installed. See the generated project's README for configuration and testing instructions.
 
 ## Agent Regression Testing
 
@@ -520,11 +556,11 @@ components, not every application it may generate.
 
 ## Demonstration Video
 
-The demonstration will cover the standalone Windows coding
-agent, architecture inputs, autonomous generation, budget
-tracking, verification reports and generated application.
+[Watch the complete demonstration on YouTube](https://youtu.be/SU63sJ6afSs)
 
-Video link: To be added.
+The video covers the source code, agent workflow, Windows desktop application, autonomous generation, budget tracking, verification and generated Space Fractions application.
+
+[Release v1.0.0 — Windows executable and generated project](https://github.com/sameerhussain3211/architecture-code-agent/releases/tag/v1.0.0)
 
 ## Additional Documentation
 
@@ -550,4 +586,3 @@ open-source research into autonomous software engineering
 agents.
 
 The underlying language model is provided by DeepSeek.
-EOF
